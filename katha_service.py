@@ -361,6 +361,8 @@ def extract_book_with_vision(file_bytes: bytes, filename: str, language_code: st
 
 
 def list_pronunciation_dicts() -> List[Dict[str, Any]]:
+    if not is_api_key_configured():
+        return []
     client = get_client()
     try:
         res = client.pronunciation_dictionary.list()
@@ -443,6 +445,8 @@ def get_voice_agent_status() -> Dict[str, Any]:
 
 def list_cloned_voices() -> List[Dict[str, Any]]:
     """List saved Instant Voice Cloning voices (Product #10, live on SARVAM_API_KEY)."""
+    if not is_api_key_configured():
+        return []
     client = get_client()
     try:
         res = client.voice_cloning.list_voices()

@@ -239,10 +239,16 @@ def seed_messy_sandbox() -> Dict[str, Any]:
 def get_system_telemetry() -> Dict[str, Any]:
     cpu = psutil.cpu_percent(interval=0.2)
     mem = psutil.virtual_memory()
-    disk_root = "C:\\" if os.name == "nt" else "/"
+    disk_root = "C:\\" if os.name == "nt" else ("/tmp" if os.getenv("VERCEL") else "/")
     disk = psutil.disk_usage(disk_root)
-    battery = psutil.sensors_battery()
-    boot_hrs = round((time.time() - psutil.boot_time()) / 3600, 1)
+    try:
+        battery = psutil.sensors_battery()
+    except Exception:
+        battery = None
+    try:
+        boot_hrs = round((time.time() - psutil.boot_time()) / 3600, 1)
+    except Exception:
+        boot_hrs = 0.0
 
     top_procs = []
     procs = []
