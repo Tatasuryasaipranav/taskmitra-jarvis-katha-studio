@@ -15,7 +15,7 @@ import psutil
 
 import audio_master
 
-DATA_DIR = Path(__file__).parent / "data"
+DATA_DIR = Path("/tmp/taskmitra_data") if os.getenv("VERCEL") else Path(__file__).parent / "data"
 STATIC_DIR = Path(__file__).parent / "static"
 AUDIT_PATH = DATA_DIR / "audit_history.json"
 INTERVAL_SECONDS = 24 * 60 * 60  # Every 24 hours
@@ -155,7 +155,7 @@ def run_audit(trigger: str = "manual") -> Dict[str, Any]:
     })
 
     # 7. Disk headroom check
-    disk_root = "C:\\" if os.name == "nt" else "/"
+    disk_root = "C:\\" if os.name == "nt" else ("/tmp" if os.getenv("VERCEL") else "/")
     free_gb = round(psutil.disk_usage(disk_root).free / (1024 ** 3), 1)
     checks.append({
         "name": "disk_space",
@@ -189,6 +189,11 @@ def run_audit(trigger: str = "manual") -> Dict[str, Any]:
 def get_audit_status() -> Dict[str, Any]:
     with _LOCK:
         hist = _load_history_unlocked()
+    if not hist and os.getenv("VERCEL"):
+        try:
+            hist = [run_audit(trigger="serverless_init")]
+        except Exception:
+            pass
     return {
         "interval_hours": 24,
         "scheduler_active": _SCHEDULER_STARTED,
@@ -219,6 +224,8 @@ def _scheduler_loop() -> None:
 
 def start_scheduler() -> None:
     global _SCHEDULER_STARTED
+    if os.getenv("VERCEL"):
+        return
     if _SCHEDULER_STARTED:
         return
     _SCHEDULER_STARTED = True

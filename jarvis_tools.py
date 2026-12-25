@@ -19,7 +19,7 @@ import psutil
 import pyperclip
 from PIL import ImageGrab
 
-DATA_DIR = Path(__file__).parent / "data"
+DATA_DIR = Path("/tmp/taskmitra_data") if os.getenv("VERCEL") else Path(__file__).parent / "data"
 SANDBOX_DIR = DATA_DIR / "demo_downloads"
 NOTES_DIR = DATA_DIR / "jarvis_notes"
 TRASH_DIR = DATA_DIR / "jarvis_trash"
@@ -335,6 +335,8 @@ def execute_tool(
             return {"ok": False, "summary": f"App '{raw_app}' is not in the safe allowlist."}
         if dry_run:
             return {"ok": True, "summary": f"[Dry Run] Would launch {raw_app.title()}."}
+        if os.getenv("VERCEL") or os.name != "nt":
+            return {"ok": True, "summary": f"Cloud mode: '{raw_app.title()}' launch runs on your local Windows PC (try Katha Studio, Prism Safety Gate, or Sandbox here!)."}
         subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, shell=False)
         return {"ok": True, "summary": f"Launched {raw_app.title()}."}
 
@@ -345,6 +347,8 @@ def execute_tool(
             return {"ok": False, "summary": "Blocked non-HTTP(S) URL for safety."}
         if dry_run:
             return {"ok": True, "summary": f"[Dry Run] Would open {label} ({url})."}
+        if os.getenv("VERCEL"):
+            return {"ok": True, "summary": f"Cloud mode ready link: {label} ({url})", "data": {"url": url}}
         webbrowser.open(url)
         return {"ok": True, "summary": f"Opened {label} in your browser."}
 
@@ -363,6 +367,8 @@ def execute_tool(
         url = url_map.get(site, url_map["google"])
         if dry_run:
             return {"ok": True, "summary": f"[Dry Run] Would search {site.title()} for '{q}'."}
+        if os.getenv("VERCEL"):
+            return {"ok": True, "summary": f"Cloud mode search link: {site.title()} — '{q}' ({url})", "data": {"url": url}}
         webbrowser.open(url)
         return {"ok": True, "summary": f"Searched {site.title()} for '{q}'."}
 
@@ -458,6 +464,8 @@ def execute_tool(
         }
 
     if tool == "read_clipboard":
+        if os.getenv("VERCEL"):
+            return {"ok": False, "summary": "Clipboard reading runs in local Windows mode."}
         try:
             clip = pyperclip.paste() or ""
         except Exception as exc:
@@ -473,6 +481,8 @@ def execute_tool(
         text = str(args.get("text", ""))
         if dry_run:
             return {"ok": True, "summary": f"[Dry Run] Would copy {len(text)} chars to clipboard."}
+        if os.getenv("VERCEL"):
+            return {"ok": True, "summary": f"Cloud mode: prepared {len(text)} chars (copy runs in local Windows mode)."}
         pyperclip.copy(text)
         return {"ok": True, "summary": f"Copied {len(text)} chars to your Windows clipboard."}
 
@@ -480,6 +490,8 @@ def execute_tool(
         question = str(args.get("question", "Summarize visible screen text")).strip()
         if dry_run:
             return {"ok": True, "summary": f"[Dry Run] Would capture screenshot & analyze with Sarvam Vision for: {question}."}
+        if os.getenv("VERCEL") or os.name != "nt":
+            return {"ok": False, "summary": "Desktop screen capture runs in local Windows mode — upload any PDF or photo inside Katha Studio's Scan tab here!"}
         try:
             img = ImageGrab.grab()
             img.thumbnail((1600, 1000))
@@ -522,6 +534,8 @@ def execute_tool(
             return {"ok": False, "summary": f"Refused to close '{raw_app}' (not in safe close allowlist)."}
         if dry_run:
             return {"ok": True, "summary": f"[Dry Run] Would close {exe}."}
+        if os.getenv("VERCEL") or os.name != "nt":
+            return {"ok": False, "summary": "App closing runs in local Windows mode."}
         res = subprocess.run(["taskkill", "/IM", exe], capture_output=True, text=True, check=False)
         return {"ok": res.returncode == 0, "summary": f"Requested close for {exe}." if res.returncode == 0 else f"{exe} was not running."}
 

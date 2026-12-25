@@ -1,0 +1,11 @@
+.env
+.git
+venv/
+data/
+backup_kathaverse/
+__pycache__/
+*.mp3
+*.wav
+*.webm
+*.zip
+*.png

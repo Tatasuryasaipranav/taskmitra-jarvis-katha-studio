@@ -9,11 +9,12 @@ Run with:
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Dict, List, Optional
 
 import uvicorn
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -314,7 +315,7 @@ def create_episode(payload: GenerateEpisodeRequest):
             used_vision=payload.used_vision,
             dict_id=payload.dict_id,
             cloned_voice_id=payload.cloned_voice_id,
-            wait_for_all=False,
+            wait_for_all=bool(os.getenv("VERCEL")),
         )
         return {"episode": saved, "library": library_store.get_library_snapshot()}
     except ValueError as exc:
@@ -339,11 +340,50 @@ def _safe_dl_name(ep_id: str, ext: str) -> str:
 
 @app.get("/api/episodes/{episode_id}/audio")
 @app.get("/api/katha/episodes/{episode_id}/audio")
-def get_full_audio(episode_id: str):
+def get_full_audio(episode_id: str, request: Request):
     path = library_store.get_episode_audio_path(episode_id, line_index=None)
     if not path:
         raise HTTPException(status_code=404, detail="Episode audio not found.")
-    return FileResponse(path, media_type="audio/mpeg", filename=_safe_dl_name(episode_id, ".mp3"))
+    size = path.stat().st_size
+    if size <= 4_000_000 and not request.headers.get("range"):
+        return FileResponse(path, media_type="audio/mpeg", filename=_safe_dl_name(episode_id, ".mp3"))
+
+    # Streamed response (supports HTTP 206 Range seeking & bypasses Vercel 4.5 MB body cap)
+    rng = request.headers.get("range")
+    start, end = 0, size - 1
+    status_code = 200
+    if rng and rng.startswith("bytes="):
+        parts = rng[6:].split("-", 1)
+        try:
+            start = int(parts[0]) if parts[0] else 0
+            end = int(parts[1]) if len(parts) > 1 and parts[1] else size - 1
+            start = max(0, min(start, size - 1))
+            end = max(start, min(end, size - 1))
+            status_code = 206
+        except ValueError:
+            start, end = 0, size - 1
+    # Cap non-ranged serverless chunks naturally via streaming iterator
+    length = end - start + 1
+
+    def _iter_file():
+        with path.open("rb") as fh:
+            fh.seek(start)
+            remaining = length
+            while remaining > 0:
+                chunk = fh.read(min(65536, remaining))
+                if not chunk:
+                    break
+                remaining -= len(chunk)
+                yield chunk
+
+    headers = {
+        "Accept-Ranges": "bytes",
+        "Content-Length": str(length),
+        "Content-Disposition": f'inline; filename="{_safe_dl_name(episode_id, ".mp3")}"',
+    }
+    if status_code == 206:
+        headers["Content-Range"] = f"bytes {start}-{end}/{size}"
+    return StreamingResponse(_iter_file(), status_code=status_code, media_type="audio/mpeg", headers=headers)
 
 
 @app.get("/api/episodes/{episode_id}/lines/{line_index}/audio")
