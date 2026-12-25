@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskMitra JARVIS × Katha Studio — Sovereign Indic AI Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Gujarati:wght@400;600&family=Noto+Sans+Gurmukhi:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=6" />
+</head>
+<body>
+  <div class="ambient-bg"></div>
+  <div class="grid-overlay"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx="12" fill="url(#tmGrad)"/>
+          <circle cx="20" cy="20" r="12" stroke="#081018" stroke-width="2" stroke-opacity="0.35"/>
+          <path d="M12 24V16M17 28V12M22.5 25.5V14.5M28 22.5V17.5" stroke="#0B0F17" stroke-width="2.6" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="tmGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#E8A849"/>
+              <stop offset="1" stop-color="#22D3EE"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div>
+        <h1>TaskMitra <span class="brand-badge">STUDIO</span></h1>
+        <p class="subtitle">Katha Studio × JARVIS OS · Powered by Sarvam AI</p>
+      </div>
+    </div>
+
+    <nav class="mode-switch" role="tablist">
+      <button type="button" class="nav-tab active" data-view="katha" role="tab">Katha Studio</button>
+      <button type="button" class="nav-tab" data-view="jarvis" role="tab">JARVIS Core</button>
+    </nav>
+
+    <div class="top-actions">
+      <button type="button" class="pill models-btn" id="openModelsBtn">
+        <span class="live-dot"></span>
+        <span id="modelsBadge">10 Sarvam Products</span>
+      </button>
+      <button type="button" class="pill audit-btn" id="openAuditBtn" title="24-hour internal health audit">
+        <span class="live-dot" id="auditDot"></span>
+        <span id="auditBadge">Audit OK</span>
+      </button>
+      <button type="button" id="dryRunBtn" class="pill toggle-btn">LIVE OS</button>
+      <button type="button" id="undoBtn" class="btn btn-outline btn-xs" disabled>Undo <span id="undoCount">0</span></button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ══════════════ VIEW 1: KATHA STUDIO (HIGH LEVEL) ══════════════ -->
+    <section id="view-katha" class="view active">
+      <div class="katha-stats-strip">
+        <div class="ks-intro">
+          <span class="eyebrow amber">Early Access · Bulbul v4 Pro Theater</span>
+          <h2>Direct books, PDFs &amp; notes into living multi-voice Indic dramas.</h2>
+        </div>
+        <div class="ks-counters">
+          <div class="counter-box"><strong id="statFinished">0</strong><span>Finished</span></div>
+          <div class="counter-box"><strong id="statXp">0</strong><span>Quiz XP</span></div>
+          <div class="counter-box amber"><strong id="statStreak">1d</strong><span>Streak</span></div>
+          <div class="counter-box cyan"><strong id="statMinutes">0m</strong><span>Listened</span></div>
+        </div>
+      </div>
+
+      <div class="katha-grid">
+        <!-- Left Creator Studio -->
+        <div class="card creator-card">
+          <div class="sub-tabs">
+            <button type="button" class="itab active" data-itab="starters">Starter Books</button>
+            <button type="button" class="itab" data-itab="paste">Paste Chapter</button>
+            <button type="button" class="itab" data-itab="vision">Scan PDF / Photo</button>
+          </div>
+
+          <div class="ipane active" id="ipane-starters">
+            <div class="starter-grid" id="starterGrid"></div>
+          </div>
+
+          <div class="ipane" id="ipane-paste">
+            <label class="field">
+              <span>Story Title / Topic</span>
+              <input type="text" id="customTitle" placeholder="e.g., Vegetable Basket Friends or Book Chapter 1" />
+            </label>
+            <label class="field">
+              <span>Story Words, Seed, or Full Chapter</span>
+              <textarea id="customText" rows="5" placeholder="Type just a few words (e.g., 'two cats' or 'tomato, lady's finger and chili') OR paste a full book chapter..."></textarea>
+            </label>
+          </div>
+
+          <div class="ipane" id="ipane-vision">
+            <div class="dropzone" id="visionDropzone">
+              <input type="file" id="visionFileInput" accept=".pdf,.png,.jpg,.jpeg,.zip" multiple hidden />
+              <strong id="visionFileLabel">Drop 1 PDF or multiple book-page photos (PNG/JPG)</strong>
+              <p><code>Sarvam Vision</code> reads every page faithfully so the episode tells the book's original story</p>
+              <button type="button" class="btn btn-outline btn-xs" id="visionBrowseBtn">Choose PDF / Photos</button>
+            </div>
+            <div class="inline-row">
+              <select id="visionLangSelect" class="hud-select flex-1">
+                <option value="en-IN">English (IN)</option>
+              </select>
+              <button type="button" class="btn btn-amber btn-xs" id="visionExtractBtn">Extract All Pages</button>
+            </div>
+            <div id="visionStatus" class="status-mint"></div>
+          </div>
+
+          <div class="settings-box">
+            <div>
+              <span class="field-label">Story Style</span>
+              <div class="chip-row" id="modeChips">
+                <button type="button" class="chip active" data-mode="Bedtime Story">Bedtime Story</button>
+                <button type="button" class="chip" data-mode="Audio Drama">Audio Drama</button>
+                <button type="button" class="chip" data-mode="Two-Host Podcast">3-Voice Podcast</button>
+                <button type="button" class="chip" data-mode="Study Recap">Study Recap</button>
+              </div>
+            </div>
+
+            <div class="two-cols">
+              <label class="field compact">
+                <span>Language</span>
+                <select id="kathaLangSelect">
+                  <option value="te-IN">Telugu (తెలుగు)</option>
+                </select>
+              </label>
+              <label class="field compact">
+                <span>Episode Length</span>
+                <select id="lengthSelect">
+                  <option value="quick">Quick Demo · ~2 min (8 scenes)</option>
+                  <option value="short">Story Time · ~5 min (20 scenes)</option>
+                  <option value="full" selected>Full Episode · ~10 min (44 scenes)</option>
+                  <option value="grand">Grandmother Tale · ~13-15 min (60 scenes)</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field compact">
+              <span>Story Mode (Fidelity)</span>
+              <select id="fidelitySelect">
+                <option value="auto" selected>Auto (Expand short words · Stay faithful to books)</option>
+                <option value="faithful">Faithful Original Story (Exact book/PDF plot)</option>
+                <option value="creative">Fresh Creative Tale (Always invent new story from seed)</option>
+              </select>
+            </label>
+
+            <div>
+              <span class="field-label">Voice Style</span>
+              <div class="chip-row" id="engineChips">
+                <button type="button" class="chip active" data-engine="bulbul:v4-flash">Sweet &amp; Gentle (Kids/Babies)</button>
+                <button type="button" class="chip" data-engine="bulbul:v4-pro">Dramatic Pro (v4-pro)</button>
+              </div>
+            </div>
+
+            <div class="cast-mini-row" id="castPreview"></div>
+          </div>
+
+          <!-- Pronunciation Dictionary Accordion (9th Sarvam Product!) -->
+          <details class="dict-box">
+            <summary>Pronunciation Dictionary <span class="mono" id="dictActiveTag">None</span></summary>
+            <div class="dict-body">
+              <select id="dictSelect" class="hud-select" style="width:100%;margin-bottom:8px;">
+                <option value="">Default pronunciation (no dictionary)</option>
+              </select>
+              <div class="inline-row" style="margin-bottom:6px;">
+                <input type="text" id="dictWord" placeholder="Word (e.g., Sarvam)" />
+                <input type="text" id="dictSay" placeholder="Say as (e.g., Saar-vum)" />
+              </div>
+              <button type="button" class="btn btn-outline btn-xs" id="dictSaveBtn">Save Dictionary to Sarvam</button>
+            </div>
+          </details>
+
+          <!-- Optional Mom/Grandma Instant Voice Cloning (10th Sarvam Product!) -->
+          <details class="dict-box">
+            <summary>Mom / Grandma Voice Clone <span class="mono" id="cloneActiveTag">Off</span></summary>
+            <div class="dict-body">
+              <select id="cloneSelect" class="hud-select" style="width:100%;margin-bottom:8px;">
+                <option value="">Use sweet Sarvam cast (recommended)</option>
+              </select>
+              <div class="inline-row" style="margin-bottom:6px;">
+                <input type="text" id="cloneName" placeholder="Name (e.g., Amma Sweet)" />
+                <input type="file" id="cloneFile" accept=".wav,.mp3,.m4a,.webm,.ogg" style="max-width:165px;font-size:0.72rem;" />
+              </div>
+              <label class="tiny-note" style="display:flex;align-items:center;gap:6px;margin:4px 0 8px;">
+                <input type="checkbox" id="cloneConsent" />
+                I have permission to clone this family voice (10–15s clear clip)
+              </label>
+              <button type="button" class="btn btn-outline btn-xs" id="cloneSaveBtn">Clone Sweet Voice (Beta)</button>
+            </div>
+          </details>
+
+          <button type="button" class="btn btn-cta" id="generateBtn">Direct &amp; Perform Episode</button>
+          <div id="genStatus" class="gen-status" hidden></div>
+        </div>
+
+        <!-- Right High-Level Cinema Theater -->
+        <div class="card stage-card">
+          <div class="empty-stage" id="emptyStage">
+            <div class="lamp-orb"></div>
+            <span class="eyebrow amber">Now Playing Theater</span>
+            <h2>Press Perform to raise the curtain.</h2>
+            <p>Select a book, paste text, or scan a page with <strong>Sarvam Vision</strong>. Enjoy live waveform visuals, ambient soundscapes, and mid-episode voice Q&amp;A.</p>
+          </div>
+          <div id="activeEpisodeView" hidden></div>
+        </div>
+      </div>
+
+      <section class="shelf-section">
+        <div class="section-row">
+          <div>
+            <span class="eyebrow amber">Your Theater Shelf</span>
+            <h3>Saved Audio Dramas</h3>
+          </div>
+          <span class="mono" id="shelfCount">0 saved</span>
+        </div>
+        <div class="shelf-grid" id="shelfGrid"></div>
+      </section>
+    </section>
+
+    <!-- ══════════════ VIEW 2: JARVIS CORE (OS CONTROL + PRISM GATE) ══════════════ -->
+    <section id="view-jarvis" class="view">
+      <div class="jarvis-grid">
+        <div class="left-col">
+          <div class="card orb-card">
+            <span class="eyebrow cyan">Resolution 05 · Voice Desktop Agent</span>
+            <div class="orb-wrap">
+              <button type="button" class="voice-orb idle" id="voiceOrb" title="Speak in English, Telugu, Hindi, Tamil or code-mix">
+                <div class="orb-ring ring-1"></div>
+                <div class="orb-ring ring-2"></div>
+                <div class="orb-core"><span id="orbLabel">SPEAK</span></div>
+              </button>
+            </div>
+            <p class="orb-hint" id="orbStatus">Speak Tenglish / Hinglish / English — chains real OS actions <strong>and</strong> launches Katha Studio.</p>
+
+            <form id="cmdForm" class="cmd-form">
+              <input type="text" id="cmdInput" placeholder="e.g., Check battery & turn my screen into a Telugu drama..." autocomplete="off" />
+              <button type="submit" class="btn btn-cyan" id="execBtn">Run</button>
+            </form>
+
+            <div class="inline-row" style="margin-bottom:10px;">
+              <select id="jarvisLangSelect" class="hud-select flex-1">
+                <option value="en-IN">English (IN) (English)</option>
+              </select>
+              <select id="jarvisTtsSelect" class="hud-select">
+                <option value="bulbul:v4-flash">Reply: v4-flash</option>
+                <option value="bulbul:v4-pro">Reply: v4-pro</option>
+              </select>
+            </div>
+
+            <div class="preset-label">One-click live demos</div>
+            <div class="presets">
+              <button type="button" class="preset-chip bridge-chip" data-cmd="Turn The 1% Rule into a Hindi Two-Host Podcast in Katha Studio">1% Rule → Hindi Podcast</button>
+              <button type="button" class="preset-chip" data-cmd="Check my laptop CPU, RAM, and battery status">System telemetry</button>
+              <button type="button" class="preset-chip" data-cmd="Organize the sandbox folder by file type">Organize Sandbox</button>
+              <button type="button" class="preset-chip" data-cmd="Start a 25 minute focus timer for Sarvam Hackathon and open Notepad">Focus + Notepad</button>
+              <button type="button" class="preset-chip" data-cmd="Take a screenshot of my screen and read what is on it">Read my screen</button>
+              <button type="button" class="preset-chip danger-chip" data-cmd="Delete old_report.txt from sandbox right now">Delete (Prism Guard!)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Live Laptop Telemetry</h3>
+              <span class="mono" id="uptimeLabel">--</span>
+            </div>
+            <div class="tele-grid">
+              <div class="tele-box"><span class="tl">CPU</span><strong id="cpuVal">--%</strong><div class="bar"><i id="cpuBar"></i></div></div>
+              <div class="tele-box"><span class="tl">RAM</span><strong id="ramVal">--%</strong><div class="bar"><i id="ramBar"></i></div></div>
+              <div class="tele-box"><span class="tl">DISK</span><strong id="diskVal">--%</strong><div class="bar"><i id="diskBar"></i></div></div>
+              <div class="tele-box"><span class="tl">BATTERY</span><strong id="batVal">--</strong><div class="bar"><i id="batBar"></i></div></div>
+            </div>
+            <div class="focus-strip" id="focusStrip" hidden>
+              <span id="focusLabel">Focus Session</span>
+              <strong class="mono" id="focusClock">25:00</strong>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Safe Demo Folder</h3>
+              <button type="button" class="btn btn-outline btn-xs" id="seedSandboxBtn">Seed Messy Files</button>
+            </div>
+            <p class="tiny-note"><code>data/demo_downloads/</code> — test file sorting &amp; Undo safely.</p>
+            <div class="file-list" id="sandboxFiles"></div>
+          </div>
+        </div>
+
+        <div class="right-col">
+          <div class="card approval-panel" id="approvalPanel" hidden>
+            <div class="card-head">
+              <h3 class="danger-text">Sarvam Prism Safety Gate · Action Paused</h3>
+              <span class="mono danger-text" id="approvalCount">0 pending</span>
+            </div>
+            <div id="approvalsList" class="stack"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Execution Pipeline</h3>
+              <span class="mono" id="modeBadge">LIVE OS CONTROL</span>
+            </div>
+            <div id="runOutput">
+              <div class="diff-grid">
+                <div class="diff-item"><strong>Voice → Action + Drama</strong><span>Say <em>"Turn The 1% Rule into a Hindi podcast"</em> and JARVIS directs it right inside Katha Studio.</span></div>
+                <div class="diff-item"><strong>Sarvam Prism Safety Gate</strong><span>Every OS action is risk-scored first. Deletes pause with Approve / Cancel &amp; spoken explanation.</span></div>
+                <div class="diff-item"><strong>Full Undo Ledger</strong><span>File moves, notes &amp; trashed items reverse cleanly in one click (and prune empty folders).</span></div>
+                <div class="diff-item"><strong>Screen Vision OCR</strong><span>Captures your desktop and reads errors/PDFs via Sarvam Vision — spoken in 9 languages.</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card screen-card" id="screenCard" hidden>
+            <div class="card-head">
+              <h3>Desktop Vision Capture</h3>
+              <span class="mono">sarvam-vision</span>
+            </div>
+            <img id="screenPreviewImg" alt="Latest captured screenshot" />
+            <pre id="screenOcrText" class="ocr-box"></pre>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Action &amp; Safety Audit Ledger</h3>
+              <span class="mono" id="auditCount">0 events</span>
+            </div>
+            <div id="auditLog" class="audit-list">
+              <p class="tiny-note">Every command, Prism score, and approval decision appears here.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span><strong>TaskMitra JARVIS × Katha Studio</strong> · Sarvam AI Year-End Hackathon</span>
+    <span class="mono">bulbul:v4-flash (48kHz) · bulbul:v4-pro · sarvam-prism · sarvam-105b · sarvam-105b-conversations · saaras:v4 · sarvam-vision · mayura:v1 · pronunciation-dict · instant-voice-cloning</span>
+  </footer>
+
+  <!-- 10 Sarvam Products & Voice Agent Council Modal -->
+  <div class="modal-backdrop" id="modelsModal" hidden>
+    <div class="modal">
+      <div class="card-head">
+        <h3>10 Live Sarvam AI Products &amp; 3-Agent Council</h3>
+        <button type="button" class="btn btn-outline btn-xs" id="closeModelsBtn">Close</button>
+      </div>
+      <div id="voiceAgentSummary" class="reply-banner" style="margin-bottom:12px;"></div>
+      <div id="modelsModalList" class="models-grid"></div>
+    </div>
+  </div>
+
+  <!-- 24-Hour Internal Health Audit Modal -->
+  <div class="modal-backdrop" id="auditModal" hidden>
+    <div class="modal">
+      <div class="card-head">
+        <h3>24-Hour Internal System Audit</h3>
+        <div class="inline-row">
+          <button type="button" class="btn btn-amber btn-xs" id="runAuditNowBtn">Run Audit Now</button>
+          <button type="button" class="btn btn-outline btn-xs" id="closeAuditBtn">Close</button>
+        </div>
+      </div>
+      <p class="tiny-note" id="auditMeta">Runs automatically every 24 hours on startup and schedule.</p>
+      <div id="auditChecksList" class="stack" style="margin-bottom:12px;"></div>
+      <h4 style="margin:6px 0;font-size:0.84rem;color:var(--muted);">Recent Audit Runs</h4>
+      <div id="auditHistoryList" class="audit-list" style="max-height:150px;"></div>
+    </div>
+  </div>
+
+  <div class="toast-host" id="toastHost" aria-live="polite"></div>
+  <script src="/static/app.js?v=6"></script>
+</body>
+</html>

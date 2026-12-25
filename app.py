@@ -1,0 +1,444 @@
+"""TaskMitra JARVIS × Katha Studio — Unified Sovereign Indic AI Workspace.
+
+Sarvam AI Year-End Hackathon · Resolution 05: Stop Procrastinating
+Integrates 10 live Sarvam AI products (incl. early-access bulbul:v4-pro, instant-voice-cloning, pronunciation dictionary & cinema gapless 48 kHz mastering).
+
+Run with:
+    python app.py
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Dict, List, Optional
+
+import uvicorn
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse, Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+import internal_audit
+import jarvis_agent
+import jarvis_tools
+import katha_service
+import library_store
+
+STATIC_DIR = Path(__file__).parent / "static"
+
+app = FastAPI(
+    title="TaskMitra JARVIS × Katha Studio",
+    description="Sovereign Indic voice OS + sweet 48kHz children's audio storytelling studio (10 Sarvam AI products, Sweetness Gate, 24h internal audit).",
+    version="2.2.0",
+)
+
+
+@app.on_event("startup")
+def _start_internal_audit():
+    internal_audit.start_scheduler()
+
+
+class CommandRequest(BaseModel):
+    text: str = Field("", max_length=1200)
+    audio_base64: Optional[str] = None
+    audio_mime: str = "audio/webm"
+    audio_filename: str = "command.webm"
+    language_code: str = "en-IN"
+    tts_model: str = "bulbul:v4-flash"
+    dry_run: Optional[bool] = None
+
+
+class ApprovalDecisionRequest(BaseModel):
+    approve: bool
+    language_code: str = "en-IN"
+    tts_model: str = "bulbul:v4-flash"
+
+
+class DryRunRequest(BaseModel):
+    dry_run: bool
+
+
+class GenerateEpisodeRequest(BaseModel):
+    title: str = Field(..., min_length=1, max_length=120)
+    source_text: str = Field(..., min_length=3, max_length=12000)
+    language_code: str = "te-IN"
+    mode: str = "Bedtime Story"
+    length_preset: str = "full"
+    fidelity: str = "auto"
+    tts_model: str = "bulbul:v4-flash"
+    genre: str = "Story"
+    accent: str = "#E8A849"
+    used_vision: bool = False
+    dict_id: Optional[str] = None
+    cloned_voice_id: Optional[str] = None
+
+
+class SpeakStreamRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=1800)
+    speaker: Optional[str] = None
+    language_code: Optional[str] = None
+
+
+class InterruptRequest(BaseModel):
+    question: str = Field("", max_length=800)
+    audio_base64: Optional[str] = None
+    audio_mime: str = "audio/webm"
+    audio_filename: str = "ask.webm"
+    paused_line_index: int = 0
+    history: List[Dict[str, str]] = Field(default_factory=list)
+
+
+class QuizSubmitRequest(BaseModel):
+    answers: List[int] = Field(default_factory=list)
+
+
+class PronunciationDictRequest(BaseModel):
+    language_code: str = "te-IN"
+    entries: Dict[str, str] = Field(default_factory=dict)
+
+
+@app.get("/api/audit/status")
+def audit_status():
+    return internal_audit.get_audit_status()
+
+
+@app.post("/api/audit/run")
+def audit_run_now():
+    report = internal_audit.run_audit(trigger="manual")
+    return {"report": report, "status": internal_audit.get_audit_status()}
+
+
+@app.get("/api/health")
+def health():
+    return {
+        "status": "ok",
+        "app": "TaskMitra JARVIS × Katha Studio",
+        "track": "Resolution 05: Stop Procrastinating",
+        "api_key_configured": jarvis_agent.is_api_key_configured(),
+        "models": jarvis_agent.ACTIVE_MODELS,
+        "languages": [
+            {"code": code, "name": info["name"], "native": info["native"]}
+            for code, info in jarvis_agent.LANGUAGES.items()
+        ],
+    }
+
+
+# ── JARVIS OS Core ──────────────────────────────────────────────────────────
+@app.get("/api/telemetry")
+def telemetry():
+    return jarvis_tools.get_system_telemetry()
+
+
+@app.get("/api/state")
+def get_state():
+    return jarvis_tools.get_state_snapshot()
+
+
+@app.post("/api/settings/dry-run")
+def toggle_dry_run(payload: DryRunRequest):
+    return jarvis_tools.set_dry_run(payload.dry_run)
+
+
+@app.post("/api/sandbox/seed")
+def seed_sandbox():
+    res = jarvis_tools.seed_messy_sandbox()
+    return {**res, "state": jarvis_tools.get_state_snapshot()}
+
+
+@app.post("/api/agent/command")
+def agent_command(payload: CommandRequest):
+    text = payload.text.strip()
+    used_stt = False
+    try:
+        if payload.audio_base64:
+            raw = jarvis_agent.decode_audio_b64(payload.audio_base64)
+            stt = jarvis_agent.transcribe_command(raw, mime_type=payload.audio_mime, filename=payload.audio_filename)
+            text = stt["transcript"]
+            used_stt = True
+        if not text:
+            raise HTTPException(status_code=400, detail="Please speak or type a command first.")
+        return jarvis_agent.run_agent_command(
+            command_text=text,
+            language_code=payload.language_code,
+            tts_model=payload.tts_model,
+            dry_run=payload.dry_run,
+            used_stt=used_stt,
+        )
+    except HTTPException:
+        raise
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"JARVIS error: {str(exc)[:240]}") from exc
+
+
+@app.post("/api/agent/approve/{approval_id}")
+def approve_action(approval_id: str, payload: ApprovalDecisionRequest):
+    try:
+        return jarvis_agent.resolve_approval(
+            approval_id,
+            approve=payload.approve,
+            language_code=payload.language_code,
+            tts_model=payload.tts_model,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Approval error: {str(exc)[:220]}") from exc
+
+
+@app.post("/api/agent/undo")
+def undo_action():
+    res = jarvis_tools.undo_last_action()
+    return {**res, "state": jarvis_tools.get_state_snapshot()}
+
+
+@app.get("/api/screen/latest")
+def latest_screen():
+    if not jarvis_tools.SCREENSHOT_PATH.exists():
+        raise HTTPException(status_code=404, detail="No screenshot captured yet.")
+    return FileResponse(jarvis_tools.SCREENSHOT_PATH, media_type="image/png")
+
+
+# ── Katha Studio (Audio Drama Theater + Sarvam Vision + Pronunciation Dict) ─
+@app.get("/api/katha/library")
+def get_library():
+    snap = library_store.get_library_snapshot()
+    snap["dictionaries"] = katha_service.list_pronunciation_dicts()
+    snap["cloned_voices"] = katha_service.list_cloned_voices()
+    snap["voice_agent"] = katha_service.get_voice_agent_status()
+    return snap
+
+
+@app.get("/api/katha/voice-agent/status")
+def voice_agent_status():
+    return katha_service.get_voice_agent_status()
+
+
+@app.get("/api/katha/voices")
+def list_cloned_voices():
+    return {"voices": katha_service.list_cloned_voices()}
+
+
+@app.post("/api/katha/voices/clone")
+async def clone_family_voice(
+    file: UploadFile = File(...),
+    name: str = Form("Mom Storyteller"),
+    language_code: str = Form("te-IN"),
+    consent: bool = Form(False),
+):
+    if not consent:
+        raise HTTPException(status_code=400, detail="Please confirm you have permission to clone this voice.")
+    try:
+        raw = await file.read()
+        created = katha_service.create_cloned_voice(
+            audio_bytes=raw,
+            filename=file.filename or "voice.wav",
+            name=name,
+            language_code=language_code,
+        )
+        return {**created, "voices": katha_service.list_cloned_voices()}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Voice cloning failed: {str(exc)[:220]}") from exc
+
+
+@app.delete("/api/katha/voices/{voice_id}")
+def remove_cloned_voice(voice_id: str):
+    katha_service.delete_cloned_voice(voice_id)
+    return {"voices": katha_service.list_cloned_voices()}
+
+
+@app.post("/api/katha/episodes/{episode_id}/speak-stream")
+def speak_stream(episode_id: str, payload: SpeakStreamRequest):
+    ep = library_store.get_episode(episode_id)
+    if not ep:
+        raise HTTPException(status_code=404, detail="Episode not found.")
+    lang = payload.language_code or ep.get("language_code", "te-IN")
+    speaker = payload.speaker or (ep.get("cast") or [{}])[0].get("speaker") or "sravani_te_companion"
+    return StreamingResponse(
+        katha_service.synthesize_stream_chunks(text=payload.text, language_code=lang, speaker=speaker),
+        media_type="audio/mpeg",
+    )
+
+
+@app.post("/api/katha/pronunciation")
+def create_pronunciation(payload: PronunciationDictRequest):
+    try:
+        created = katha_service.create_pronunciation_dict(payload.language_code, payload.entries)
+        return {**created, "dictionaries": katha_service.list_pronunciation_dicts()}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Pronunciation dict failed: {str(exc)[:220]}") from exc
+
+
+@app.delete("/api/katha/pronunciation/{dict_id}")
+def remove_pronunciation(dict_id: str):
+    katha_service.delete_pronunciation_dict(dict_id)
+    return {"dictionaries": katha_service.list_pronunciation_dicts()}
+
+
+@app.post("/api/katha/vision/extract")
+async def extract_book_page(
+    files: List[UploadFile] = File(...),
+    language_code: str = Form("en-IN"),
+):
+    try:
+        pairs = []
+        for f in files:
+            raw = await f.read()
+            if raw:
+                pairs.append((f.filename or "page.png", raw))
+        return katha_service.extract_books_with_vision(pairs, language_code=language_code)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Sarvam Vision failed: {str(exc)[:220]}") from exc
+
+
+@app.post("/api/katha/episodes/generate")
+def create_episode(payload: GenerateEpisodeRequest):
+    try:
+        saved = katha_service.generate_episode_progressive(
+            title=payload.title.strip(),
+            source_text=payload.source_text.strip(),
+            language_code=payload.language_code,
+            mode=payload.mode,
+            length_preset=payload.length_preset,
+            fidelity=payload.fidelity,
+            tts_model=payload.tts_model,
+            genre=payload.genre,
+            accent=payload.accent,
+            used_vision=payload.used_vision,
+            dict_id=payload.dict_id,
+            cloned_voice_id=payload.cloned_voice_id,
+            wait_for_all=False,
+        )
+        return {"episode": saved, "library": library_store.get_library_snapshot()}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Episode generation failed: {str(exc)[:240]}") from exc
+
+
+@app.get("/api/episodes/{episode_id}")
+@app.get("/api/katha/episodes/{episode_id}")
+def get_episode(episode_id: str):
+    ep = library_store.get_episode(episode_id)
+    if not ep:
+        raise HTTPException(status_code=404, detail="Episode not found.")
+    return {"episode": ep}
+
+
+def _safe_dl_name(ep_id: str, ext: str) -> str:
+    clean = "".join(ch if ch.isascii() and (ch.isalnum() or ch in "-_") else "_" for ch in ep_id).strip("_") or "katha_episode"
+    return f"{clean}{ext}"
+
+
+@app.get("/api/episodes/{episode_id}/audio")
+@app.get("/api/katha/episodes/{episode_id}/audio")
+def get_full_audio(episode_id: str):
+    path = library_store.get_episode_audio_path(episode_id, line_index=None)
+    if not path:
+        raise HTTPException(status_code=404, detail="Episode audio not found.")
+    return FileResponse(path, media_type="audio/mpeg", filename=_safe_dl_name(episode_id, ".mp3"))
+
+
+@app.get("/api/episodes/{episode_id}/lines/{line_index}/audio")
+@app.get("/api/katha/episodes/{episode_id}/lines/{line_index}/audio")
+def get_line_audio(episode_id: str, line_index: int):
+    path = library_store.get_episode_audio_path(episode_id, line_index=line_index)
+    if not path:
+        raise HTTPException(status_code=404, detail="Line audio not found.")
+    return FileResponse(path, media_type="audio/mpeg")
+
+
+@app.get("/api/katha/episodes/{episode_id}/script")
+def export_script(episode_id: str):
+    ep = library_store.get_episode(episode_id)
+    if not ep:
+        raise HTTPException(status_code=404, detail="Episode not found.")
+    lines_txt = [f"{ep['title']} ({ep['language_name']} · {ep['mode']})", ""]
+    for ln in ep.get("lines", []):
+        lines_txt.append(f"[{ln['character']} · {ln.get('emotion_label', '')}] {ln.get('performed_text', ln['clean_text'])}")
+        if ln.get("english_meaning"):
+            lines_txt.append(f"  EN: {ln['english_meaning']}")
+        lines_txt.append("")
+    return Response(
+        content="\n".join(lines_txt),
+        media_type="text/plain; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{episode_id}_script.txt"'},
+    )
+
+
+@app.post("/api/katha/episodes/{episode_id}/interrupt")
+def interrupt_episode(episode_id: str, payload: InterruptRequest):
+    ep = library_store.get_episode(episode_id)
+    if not ep:
+        raise HTTPException(status_code=404, detail="Episode not found.")
+    question = payload.question.strip()
+    models_used: List[str] = []
+    try:
+        if payload.audio_base64:
+            raw = katha_service.decode_audio_payload(payload.audio_base64)
+            stt = katha_service.transcribe_audio(raw, mime_type=payload.audio_mime, filename=payload.audio_filename)
+            question = stt["transcript"]
+            models_used.append("saaras:v4")
+        if not question:
+            raise HTTPException(status_code=400, detail="Please ask a question by voice or text.")
+        answer = katha_service.answer_interrupt(
+            episode=ep,
+            question=question,
+            paused_line_index=payload.paused_line_index,
+            history=payload.history,
+        )
+        answer["models_used"] = models_used + answer["models_used"]
+        library_store.append_qa(episode_id, question, answer)
+        return {"question": question, "answer": answer}
+    except HTTPException:
+        raise
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Voice Q&A failed: {str(exc)[:220]}") from exc
+
+
+@app.post("/api/katha/episodes/{episode_id}/quiz")
+def submit_quiz(episode_id: str, payload: QuizSubmitRequest):
+    ep = library_store.get_episode(episode_id)
+    if not ep:
+        raise HTTPException(status_code=404, detail="Episode not found.")
+    quiz = ep.get("quiz") or []
+    score = 0
+    results = []
+    for idx, q in enumerate(quiz):
+        chosen = payload.answers[idx] if idx < len(payload.answers) else -1
+        correct = int(q.get("correct_index", 0))
+        ok = chosen == correct
+        if ok:
+            score += 1
+        results.append({"index": idx, "chosen": chosen, "correct": correct, "ok": ok, "explanation": q.get("explanation", "")})
+    updated = library_store.record_quiz_completion(episode_id, score, len(quiz))
+    return {"score": score, "total": len(quiz), "results": results, "stats": updated["stats"]}
+
+
+@app.delete("/api/katha/episodes/{episode_id}")
+def delete_episode(episode_id: str):
+    if not library_store.delete_episode(episode_id):
+        raise HTTPException(status_code=404, detail="Episode not found.")
+    return {"library": library_store.get_library_snapshot()}
+
+
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+
+@app.get("/")
+def serve_home():
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+if __name__ == "__main__":
+    print("TaskMitra JARVIS × Katha Studio running at http://127.0.0.1:8000")
+    uvicorn.run("app:app", host="127.0.0.1", port=8000, reload=True)
