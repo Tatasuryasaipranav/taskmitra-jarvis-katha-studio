@@ -40,6 +40,7 @@ ACTIVE_MODELS = [
     {"id": "mayura:v1", "role": "Clipboard & cross-language book translation"},
     {"id": "pronunciation-dict", "role": "Custom Indic character & term pronunciations"},
     {"id": "instant-voice-cloning", "role": "Optional Mom/Grandma cloned voice narration (beta)"},
+    {"id": "token-factory", "role": "Open-weight Story Spark brainstormer (Gemma 4 / Qwen 3.8 / DeepSeek V4.1)"},
 ]
 
 LANGUAGES: Dict[str, Dict[str, str]] = {

@@ -1,31 +1,151 @@
 # TaskMitra JARVIS × Katha Studio
 
-**Sarvam AI Year-End Hackathon — Unified Sovereign Indic AI Workspace** *(10 Live Sarvam AI Products, Cinema Gapless 48 kHz Multi-Voice Mastering, Sweetness Gate & 24h Internal Audit)*
+**Sarvam AI Year-End Hackathon · Sovereign Indic AI Workspace**
 
-Most people procrastinate on two things: **messy everyday laptop chores** and **dense books/PDFs they never finish**. **TaskMitra Studio** combines **Katha Studio** (a cinema-grade multi-voice `bulbul:v4-pro` audio drama theater with live waveform visualizer, procedural Web Audio ambient soundscapes, Sarvam Vision OCR, Pronunciation Dictionary, and `Pause & Ask` voice interruption) with **JARVIS Core** (a Tenglish/Hinglish/English Windows desktop agent guarded by a real-time **Sarvam Prism Safety Gate** and a **full Undo Ledger**).
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel)](https://taskmitra-jarvis-katha-studio.vercel.app)
+[![Sarvam AI](https://img.shields.io/badge/Powered%20by-11%20Sarvam%20AI%20Products-E8A849)](https://docs.sarvam.ai)
+[![Languages](https://img.shields.io/badge/Indic%20Languages-9-22D3EE)](#9-indian-languages-with-100-native-voices)
 
-Say *"Turn The 1% Rule into a Hindi Two-Host Podcast"* inside **JARVIS Core**, and it automatically directs the multi-voice episode and opens it inside **Katha Studio**!
+> **Live App:** https://taskmitra-jarvis-katha-studio.vercel.app *(cloud mode: full Katha Studio, Token Factory Story Spark, Sarvam Vision OCR, Prism Safety Gate & Sandbox; local Windows mode adds OS control for Notepad, clipboard, media & screenshots)*
+>
+> **Problem Solved:** Most people procrastinate on **two everyday friction points** — dense books/PDFs they never finish reading, and messy laptop chores. **TaskMitra Studio** combines **Katha Studio** (a cinema-gapless 48 kHz multi-voice Indic storytelling studio designed so babies, children, students, and grandparents hear sweet, natural, distinct voices with zero dead air) with **JARVIS Core** (a Tenglish/Hinglish/English Windows desktop agent guarded by a real-time **Sarvam Prism Safety Gate** and full **Undo Ledger**).
 
-## 10 Live Sarvam AI Products Integrated
+---
 
-| Product / Model | Role |
-| --- | --- |
-| `bulbul:v4-flash` | Natural, sweet 48 kHz multi-voice storytelling & Voice Agent TTS (`temperature=0.55`, cinema gapless mastering) |
-| `bulbul:v4-pro` *(early access)* | Expressive multi-voice audio drama with gentle emotion tags |
-| `sarvam-prism` | Sweetness & baby-safety critic gate + real-time OS Safety Gate + chapter mood |
-| `sarvam-105b` | Multi-step OS tool planner + audio drama script director, casting, gentle rewrites & quiz |
-| `sarvam-105b-conversations` | Spoken status updates + live in-character `Pause & Ask` Voice Companion |
-| `saaras:v4` | Code-mixed voice command STT + voice interruption STT |
-| `sarvam-vision` (`document_intelligence`) | Multi-photo / PDF book OCR + live desktop screen reading |
-| `mayura:v1` | Colloquial clipboard translation + cross-language book adaptation |
-| `pronunciation-dictionary` | Custom Indic character & term pronunciations (`dict_id`) |
-| `instant-voice-cloning` *(beta)* | Optional Mom/Grandma cloned voice narration with explicit consent |
+## Architecture
 
-## Quick Start
+```mermaid
+flowchart LR
+    U[User · Voice / Text / PDF / Photos] --> KS[Katha Studio]
+    U --> JC[JARVIS Core]
 
-```powershell
-.\venv\Scripts\python.exe -m pip install -r requirements.txt
-.\venv\Scripts\python.exe app.py
+    subgraph Council["Sarvam 3-Agent Council + Token Factory"]
+      TF["Story Spark\nToken Factory\n(Gemma 4 / Qwen 3.8 / DeepSeek V4.1)"]
+      D["Director Agent\nsarvam-105b"]
+      SC["Sweetness Critic\nsarvam-prism"]
+      VC["Voice Companion\nsaaras:v4 + 105b-conversations + v4-flash"]
+    end
+
+    KS --> TF
+    KS --> V["Multi-page OCR\nsarvam-vision"]
+    KS --> M["Colloquial Adaptation\nmayura:v1"]
+    TF --> D --> SC --> TTS["48 kHz Synthesis\nbulbul:v4-flash / v4-pro\n+ Pronunciation Dict + Voice Clone"]
+    TTS --> AM["Cinema Gapless Master\nffmpeg + numpy (30ms crossfade)"]
+    AM --> P["Single Continuous Stream\nHTTP 206 Seeking + Live Subtitles"]
+    KS --> VC
+
+    JC --> STT["saaras:v4"] --> PL["sarvam-105b Planner"] --> PG["sarvam-prism Safety Gate"]
+    PG -->|Safe| OS["16 Allowlisted OS Tools + Undo Ledger"]
+    PG -->|Dangerous| AP["Human Approve / Cancel"]
+    PL -->|create_audio_drama| KS
 ```
 
-Open `http://127.0.0.1:8000` in your browser.
+---
+
+## 11 Live Sarvam AI Products Integrated *(SARVAM_API_KEY only)*
+
+| # | Product / Model | Role in TaskMitra Studio |
+| --- | --- | --- |
+| 1 | **`bulbul:v4-flash`** | Natural, sweet **48 kHz** multi-voice storytelling (`temperature=0.55`, `pace=0.98–1.00`, `loudness=1.00`, `enable_preprocessing=True`) & 24 kHz Voice Companion streaming |
+| 2 | **`bulbul:v4-pro`** *(early access)* | Expressive multi-voice audio drama mode with gentle emotion tags |
+| 3 | **`sarvam-prism`** | **Sweetness & Baby-Safety Critic Gate** (screens every dialogue line and auto-softens harsh text) + **OS Safety Gate** (hard-stops destructive actions) + chapter mood analysis |
+| 4 | **`sarvam-105b`** | Multi-act story director, seed expansion, dynamic 3-voice casting, gentle rewrites, quiz generation & multi-step OS planner |
+| 5 | **`sarvam-105b-conversations`** | In-character **Pause & Ask** Voice Companion & natural spoken status reports |
+| 6 | **`saaras:v4`** | Code-mixed voice command STT & voice interruption Q&A STT |
+| 7 | **`sarvam-vision`** (`document_intelligence`) | Multi-photo / multi-page PDF book OCR (`Faithful Original Story` mode) + desktop screenshot OCR |
+| 8 | **`mayura:v1`** | Modern colloquial cross-language story adaptation & clipboard translation |
+| 9 | **`pronunciation-dictionary`** | Custom Indic character & term pronunciations (`dict_id`) |
+| 10 | **`instant-voice-cloning`** *(beta)* | Optional Mom/Grandma cloned voice narration (with explicit consent checkbox) |
+| 11 | **`token-factory`** *(open-weight)* | **Story Spark** brainstormer letting users switch between **`gemma4`** (Gemma 4 31B), **`qwen38-27b`** (Qwen 3.8 27B), and **`deepseekv4.1-flash-1214`** (DeepSeek V4.1 Flash) on the same Sarvam API key |
+
+---
+
+## Cinema-Gapless Multi-Voice Mastering Benchmarks
+
+Raw TTS clips contain **115–262 ms** of leading/trailing silence, and swapping `<audio src>` per line adds extra browser delay. [`audio_master.py`](audio_master.py) trims silence via adaptive RMS windowing (`25 ms` breath cushion + `10 ms` raised-cosine fades), balances all 3 voices, overlaps speaker turns with a **`30 ms` equal-power crossfade**, and encodes one **48 kHz CBR `128 kbps` MP3 with Xing header** plus sample-accurate `start_sec` / `end_sec` timestamps for instant `HTTP 206` seeking:
+
+| Episode | Lines | Raw → Mastered | Dead Air Trimmed | Turn Gap Before → After |
+| --- | --- | --- | --- | --- |
+| `1-the-1-rule-better-ever-264e21` | 43 | `352.94 s → 346.25 s` | `6.69 s` | `126.7 ms` avg (`204 ms` max) → **`~0 ms`** |
+| `story-2b321c` | 44 | `345.02 s → 338.74 s` | `6.28 s` | `114.6 ms` avg (`160 ms` max) → **`~0 ms`** |
+| `the-two-cute-little-cats-ce0cde` | 8 | `71.50 s → 69.89 s` | `1.61 s` | `176.1 ms` avg (`262 ms` max) → **`~0 ms`** |
+| `tomato-lady-finger-chili-9d4522` | 8 | `86.44 s → 85.11 s` | `1.33 s` | `142.7 ms` avg (`178 ms` max) → **`~0 ms`** |
+| `the-sunshine-curry-festi-da52d3` | 8 | `58.34 s → 57.16 s` | `1.18 s` | `120.3 ms` avg (`160 ms` max) → **`~0 ms`** |
+| `the-vegetable-festival-86d50e` | 8 | `66.72 s → 65.59 s` | `1.12 s` | `117.0 ms` avg (`162 ms` max) → **`~0 ms`** |
+
+*(Live E2E PCM verification confirmed average quiet time inside each 200 ms turn window is only **12.9–17.1 ms**.)*
+
+---
+
+## 9 Indian Languages with 100% Native Voices
+
+| Language | Code | Native Highlight Cast (Auditioned) |
+| --- | --- | --- |
+| Telugu | `te-IN` | `sravani_te_companion`, `mounika_te_narration`, `bindu_te_customer`, `lavanya_te_narration`, `charan_te_companion`, `chiranjeevi_te_stories`, `venkat_te_narration`, `pooja_te_conversation` |
+| Hindi | `hi-IN` | `roopa_hi_companion`, `suman_hi_companion`, `ratan_hi_latenight_warm`, `ritu_hi_kids`, `chhavi_hi_kids` |
+| English (IN) | `en-IN` | `aparna_en_companion`, `chandrika_en_stories`, `shubh_en_narration_gentle`, `nupur_en_kids` |
+| Tamil | `ta-IN` | `nila_ta_customer`, `meenakshi_ta_narration`, `thenmozhi_ta_customer`, `vijay_ta_narration` |
+| Kannada | `kn-IN` | `sahana_kn_customer`, `hamsa_kn_narration`, `spoorthi_kn_customer`, `prajwal_kn_narration` |
+| Marathi | `mr-IN` | `ishita_mr_conversational`, `mrunal_mr_narration`, `rupali_mr_stories`, `soham_mr_narration` |
+| Bengali | `bn-IN` | `roopa_bn_conversational`, `arnab_bn_conversation` |
+| Gujarati | `gu-IN` | `pooja_gu_conversational`, `pooja_gu_customer`, `bhavik_gu_conversation` |
+| Punjabi | `pa-IN` | `harpreet_pa_narration`, `jaspal_pa_banking`, `anand_pa_conversation` |
+
+---
+
+## Key Features
+
+- **Katha Studio**
+  - Starter stories, short seed expansion (e.g. `"two cats"`, `"tomato, lady's finger and chili"`), full pasted chapters, and **multi-photo / PDF Sarvam Vision OCR** (`Faithful Original Story` mode).
+  - **Token Factory Story Spark** (`gemma4`, `qwen38-27b`, `deepseekv4.1-flash-1214`) to generate 3 fresh bedtime/study ideas in 1 click.
+  - **Sweetness Gate (`sarvam-prism`)** screening every line for gentle baby-safe wording before audio rendering.
+  - **10–15 minute progressive multi-Act episodes** (`quick`, `short`, `full`, `grand`) with **unmuted direct `<audio controls>`**, **`⏮ Play from Start`**, **`▶ Resume` / `❚❚ Pause`**, live canvas waveform, and Web Audio ambient soundscapes (Rain, Night Forest, Library).
+  - **Pause & Ask** interactive Voice Companion (`saaras:v4 → sarvam-105b-conversations → bulbul:v4-flash`) + 2-question retention quiz & XP streak.
+- **JARVIS Core**
+  - 16 allowlisted Windows OS tools + **Sarvam Prism Safety Gate** (evaluates each planned tool independently before execution) + **Undo Ledger** (auto-prunes empty category folders).
+  - Seamless bridge: *"Turn The 1% Rule into a Hindi Two-Host Podcast in Katha Studio"* directs the episode and opens it automatically.
+- **24-Hour Internal Health Audit** (`internal_audit.py`)
+  - 7 automated integrity checks (`sarvam_api_key`, `static_assets`, `library_json`, `episode_audio_files`, `jarvis_state`, `gapless_audio_master`, `disk_space`) accessible from the top-bar **Audit OK** modal.
+
+---
+
+## Quick Start (Local Windows — Full OS + Studio Mode)
+
+```powershell
+git clone https://github.com/Tatasuryasaipranav/taskmitra-jarvis-katha-studio.git
+cd taskmitra-jarvis-katha-studio
+python -m venv venv
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Create `.env` (already gitignored — never commit keys):
+```env
+SARVAM_API_KEY=your_sarvam_api_key_here
+```
+
+Run the server:
+```powershell
+.\venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000
+```
+
+Open **http://127.0.0.1:8000**.
+
+---
+
+## Cloud Deployment (Vercel)
+
+Deployed on **Vercel Fluid Compute** (Python 3.12, `maxDuration: 300s`, `HTTP 206` MP3 streaming past the 4.5 MB body cap, writable `/tmp` storage, and cloud-safe OS tool guards). Set `SARVAM_API_KEY` as a **Sensitive** environment variable in Vercel Project Settings.
+
+---
+
+## Verified Sarvam SDK / API Engineering Findings
+
+1. `client.pronunciation_dictionary.list()` returns plain string IDs (`['p_8a3d953d']`) instead of objects.
+2. `sarvam-105b` defaults to reasoning ON when `reasoning_effort=None` — pass `reasoning_effort="none"` for reliable structured JSON output.
+3. `bulbul:v4-pro` in `sarvamai==0.1.54a1` requires `language_code` rather than `target_language_code`.
+4. `mayura:v1` can invert Telugu kinship pronouns (e.g. `మీ నాన్నకు` → `"my father"`).
+5. `kunal_hi_kids` persona renders with a deep adult register rather than a child-like voice during Hindi storytelling — replaced with `ritu_hi_kids` / `chhavi_hi_kids`.
+
+---
+
+*Built for the **Sarvam AI Year-End Hackathon (Dec 25 – Dec 30, 2026)** · Uses `SARVAM_API_KEY` exclusively.*

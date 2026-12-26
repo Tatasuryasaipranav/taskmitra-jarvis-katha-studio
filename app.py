@@ -98,6 +98,12 @@ class PronunciationDictRequest(BaseModel):
     entries: Dict[str, str] = Field(default_factory=dict)
 
 
+class BrainstormRequest(BaseModel):
+    theme: str = Field("cute animals or kitchen vegetables", max_length=240)
+    language_code: str = "te-IN"
+    model: str = "gemma4"
+
+
 @app.get("/api/audit/status")
 def audit_status():
     return internal_audit.get_audit_status()
@@ -208,7 +214,20 @@ def get_library():
     snap["dictionaries"] = katha_service.list_pronunciation_dicts()
     snap["cloned_voices"] = katha_service.list_cloned_voices()
     snap["voice_agent"] = katha_service.get_voice_agent_status()
+    snap["token_factory_models"] = katha_service.TOKEN_FACTORY_MODELS
     return snap
+
+
+@app.post("/api/katha/brainstorm")
+def brainstorm_stories(payload: BrainstormRequest):
+    try:
+        return katha_service.spark_story_ideas(
+            theme=payload.theme,
+            language_code=payload.language_code,
+            model=payload.model,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Token Factory brainstorm failed: {str(exc)[:220]}") from exc
 
 
 @app.get("/api/katha/voice-agent/status")

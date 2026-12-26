@@ -1240,6 +1240,43 @@ function bindEvents() {
     finally { $("#visionExtractBtn").disabled = false; }
   });
 
+  // Token Factory Open-Weight Story Spark Brainstormer
+  $("#sparkIdeasBtn")?.addEventListener("click", async () => {
+    const btn = $("#sparkIdeasBtn");
+    const theme = $("#customText").value.trim() || $("#customTitle").value.trim() || "cute friendly animals or kitchen vegetables";
+    const model = $("#tfModelSelect")?.value || "gemma4";
+    const lang = $("#kathaLangSelect").value || "te-IN";
+    btn.disabled = true;
+    btn.textContent = "Thinking…";
+    try {
+      const res = await api("/api/katha/brainstorm", {
+        method: "POST",
+        body: JSON.stringify({ theme, language_code: lang, model }),
+      });
+      const list = $("#sparkIdeasList");
+      if (list) {
+        list.innerHTML = (res.ideas || []).map((it, idx) => `
+          <button type="button" class="book-card" data-spark-idx="${idx}" style="--book-accent:#22D3EE;text-align:left;width:100%;">
+            <span class="bk-genre">Token Factory · ${esc(res.model)} · ${esc(it.moral)}</span>
+            <h4 style="margin:2px 0;">${esc(it.title)}</h4>
+            <small>${esc(it.seed)}</small>
+          </button>`).join("");
+        $$("[data-spark-idx]").forEach((card) => {
+          card.addEventListener("click", () => {
+            const pick = res.ideas[Number(card.dataset.sparkIdx)];
+            if (!pick) return;
+            $("#customTitle").value = pick.title;
+            $("#customText").value = pick.seed;
+            $("#fidelitySelect").value = "creative";
+            toast(`Loaded "${pick.title}" — press Direct & Perform!`);
+          });
+        });
+      }
+      toast(`Sparked 3 sweet ideas via ${res.model_label}!`);
+    } catch (err) { toast(err.message, true); }
+    finally { btn.disabled = false; btn.textContent = "Spark Story Ideas"; }
+  });
+
   // Generate Fresh Multi-Act Episode
   $("#generateBtn").addEventListener("click", async () => {
     let title = "", sourceText = "", genre = "Story", accent = "#E8A849";
@@ -1347,7 +1384,7 @@ async function init() {
     ]);
     state.health = health;
     state.library = lib;
-    $("#modelsBadge").textContent = `${health.models?.length || 10} Sarvam Products`;
+    $("#modelsBadge").textContent = `${health.models?.length || 11} Sarvam Products`;
     $("#modelsModalList").innerHTML = (health.models || [])
       .map((m) => `<div class="model-tile"><code>${esc(m.id)}</code><span>${esc(m.role)}</span></div>`)
       .join("");

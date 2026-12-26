@@ -44,6 +44,13 @@ ACTIVE_MODELS = [
     {"id": "mayura:v1", "role": "Colloquial cross-language story translation"},
     {"id": "pronunciation-dict", "role": "Custom Indic character pronunciations"},
     {"id": "instant-voice-cloning", "role": "Optional Mom/Grandma cloned voice narration (beta)"},
+    {"id": "token-factory", "role": "Open-weight Story Spark brainstormer (Gemma 4 / Qwen 3.8 / DeepSeek V4.1)"},
+]
+
+TOKEN_FACTORY_MODELS: List[Dict[str, Any]] = [
+    {"id": "gemma4", "label": "Gemma 4 31B (Fastest)", "reasoning_effort": None},
+    {"id": "qwen38-27b", "label": "Qwen 3.8 27B", "reasoning_effort": "none"},
+    {"id": "deepseekv4.1-flash-1214", "label": "DeepSeek V4.1 Flash", "reasoning_effort": "none"},
 ]
 
 SWEET_SAMPLE_RATE = 48000
@@ -508,6 +515,62 @@ def delete_cloned_voice(voice_id: str) -> bool:
         return True
     except Exception:
         return False
+
+
+def spark_story_ideas(
+    *,
+    theme: str = "cute animals or kitchen vegetables",
+    language_code: str = "te-IN",
+    model: str = "gemma4",
+) -> Dict[str, Any]:
+    """Use Sarvam Token Factory serverless open-weight models to brainstorm 3 sweet story seeds."""
+    if not is_api_key_configured():
+        raise RuntimeError("SARVAM_API_KEY is missing.")
+    allowed = {m["id"]: m for m in TOKEN_FACTORY_MODELS}
+    chosen = allowed.get(model) or TOKEN_FACTORY_MODELS[0]
+    lang_name = VOICE_CASTS.get(language_code, VOICE_CASTS["en-IN"])["name"]
+    topic = (theme or "cute friendly animals or vegetables").strip()[:240]
+
+    prompt = (
+        f"You are a warm Indian children's story creator brainstorming ideas for a gentle {lang_name} bedtime episode.\n"
+        f"Theme / words: \"{topic}\"\n"
+        "Create EXACTLY 3 fresh, adorable, baby-safe story seeds (no monsters, no violence, no harsh tones).\n"
+        "Write titles and seeds in crisp English (easy for parents/students to read before performing in any Indian language).\n"
+        'Return STRICT JSON only: {"ideas": [{"title": string, "seed": string (1-2 warm sentences), "moral": string (5-8 words)}]}'
+    )
+    client = get_client()
+    kwargs: Dict[str, Any] = dict(
+        model=chosen["id"],
+        messages=[
+            {"role": "system", "content": "Return valid JSON only. No markdown fences."},
+            {"role": "user", "content": prompt},
+        ],
+        response_format={"type": "json_object"},
+        temperature=0.85,
+        max_tokens=500,
+    )
+    if chosen.get("reasoning_effort"):
+        kwargs["reasoning_effort"] = chosen["reasoning_effort"]
+
+    res = client.chat.completions_v2(**kwargs)
+    parsed = _strip_json(res.choices[0].message.content or "")
+    ideas = []
+    for item in (parsed.get("ideas") or [])[:3]:
+        if isinstance(item, dict) and item.get("title") and item.get("seed"):
+            ideas.append({
+                "title": str(item["title"]).strip()[:80],
+                "seed": str(item["seed"]).strip()[:320],
+                "moral": str(item.get("moral") or "Kindness & friendship").strip()[:80],
+            })
+    if not ideas:
+        raise RuntimeError("Token Factory returned no ideas — please try again.")
+    return {
+        "model": chosen["id"],
+        "model_label": chosen["label"],
+        "language_code": language_code,
+        "theme": topic,
+        "ideas": ideas,
+    }
 
 
 def sweetness_gate_lines(

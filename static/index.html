@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Gujarati:wght@400;600&family=Noto+Sans+Gurmukhi:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=6" />
+  <link rel="stylesheet" href="/static/styles.css?v=7" />
 </head>
 <body>
   <div class="ambient-bg"></div>
@@ -42,7 +42,7 @@
     <div class="top-actions">
       <button type="button" class="pill models-btn" id="openModelsBtn">
         <span class="live-dot"></span>
-        <span id="modelsBadge">10 Sarvam Products</span>
+        <span id="modelsBadge">11 Sarvam Products</span>
       </button>
       <button type="button" class="pill audit-btn" id="openAuditBtn" title="24-hour internal health audit">
         <span class="live-dot" id="auditDot"></span>
@@ -91,6 +91,15 @@
               <span>Story Words, Seed, or Full Chapter</span>
               <textarea id="customText" rows="5" placeholder="Type just a few words (e.g., 'two cats' or 'tomato, lady's finger and chili') OR paste a full book chapter..."></textarea>
             </label>
+            <div class="inline-row" style="margin-top:8px;">
+              <select id="tfModelSelect" class="hud-select flex-1" title="Sarvam Token Factory open-weight model">
+                <option value="gemma4">Token Factory · Gemma 4 31B</option>
+                <option value="qwen38-27b">Token Factory · Qwen 3.8 27B</option>
+                <option value="deepseekv4.1-flash-1214">Token Factory · DeepSeek V4.1 Flash</option>
+              </select>
+              <button type="button" class="btn btn-amber btn-xs" id="sparkIdeasBtn">Spark Story Ideas</button>
+            </div>
+            <div id="sparkIdeasList" class="stack" style="margin-top:8px;"></div>
           </div>
 
           <div class="ipane" id="ipane-vision">
@@ -337,14 +346,14 @@
 
   <footer class="footer">
     <span><strong>TaskMitra JARVIS × Katha Studio</strong> · Sarvam AI Year-End Hackathon</span>
-    <span class="mono">bulbul:v4-flash (48kHz) · bulbul:v4-pro · sarvam-prism · sarvam-105b · sarvam-105b-conversations · saaras:v4 · sarvam-vision · mayura:v1 · pronunciation-dict · instant-voice-cloning</span>
+    <span class="mono">token-factory · bulbul:v4-flash (48kHz) · bulbul:v4-pro · sarvam-prism · sarvam-105b · sarvam-105b-conversations · saaras:v4 · sarvam-vision · mayura:v1 · pronunciation-dict · instant-voice-cloning</span>
   </footer>
 
-  <!-- 10 Sarvam Products & Voice Agent Council Modal -->
+  <!-- 11 Sarvam Products & Voice Agent Council Modal -->
   <div class="modal-backdrop" id="modelsModal" hidden>
     <div class="modal">
       <div class="card-head">
-        <h3>10 Live Sarvam AI Products &amp; 3-Agent Council</h3>
+        <h3>11 Live Sarvam AI Products &amp; 3-Agent Council</h3>
         <button type="button" class="btn btn-outline btn-xs" id="closeModelsBtn">Close</button>
       </div>
       <div id="voiceAgentSummary" class="reply-banner" style="margin-bottom:12px;"></div>
@@ -370,6 +379,6 @@
   </div>
 
   <div class="toast-host" id="toastHost" aria-live="polite"></div>
-  <script src="/static/app.js?v=6"></script>
+  <script src="/static/app.js?v=7"></script>
 </body>
 </html>
