@@ -211,7 +211,7 @@ def render_demo(
         _save_title_slide(slides[0][0])
         _save_ui_slide(slides[1][0], screenshot_primary, "Katha Studio Theater — Live Playback", "Single continuous stream, real-time subtitles, Sweetness Gate & Content Studio Dubbing")
         _save_stack_slide(slides[2][0])
-        _save_ui_slide(slides[3][0], screenshot_secondary or screenshot_primary, "Dictate + Token Factory + 10 Indic Languages", "Filler-free voice dictation, Gemma 4 / Qwen 3.8 / DeepSeek sparks & Malayalam + Odia casts")
+        _save_ui_slide(slides[3][0], screenshot_secondary or screenshot_primary, "JARVIS Core — Prism Safety Gate & Undo Ledger", "Allowlisted Windows OS tools, real-time Sarvam Prism risk scoring & desktop OCR")
         _save_benchmark_slide(slides[4][0])
         _save_cta_slide(slides[5][0])
 
