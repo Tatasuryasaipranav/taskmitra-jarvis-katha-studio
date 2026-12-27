@@ -3,12 +3,22 @@
 **Sarvam AI Year-End Hackathon · Sovereign Indic AI Workspace**
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel)](https://taskmitra-jarvis-katha-studio.vercel.app)
+[![CI](https://github.com/Tatasuryasaipranav/taskmitra-jarvis-katha-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/Tatasuryasaipranav/taskmitra-jarvis-katha-studio/actions/workflows/ci.yml)
 [![Sarvam AI](https://img.shields.io/badge/Powered%20by-13%20Sarvam%20AI%20Products-E8A849)](https://docs.sarvam.ai)
 [![Languages](https://img.shields.io/badge/Indian%20Languages-10%20%2B%20English-22D3EE)](#10-indian-languages--english-with-100-native-voices)
+[![License: MIT](https://img.shields.io/badge/License-MIT-6EE7B7)](LICENSE)
 
 > **Live App:** https://taskmitra-jarvis-katha-studio.vercel.app *(cloud mode: full Katha Studio, Token Factory Story Spark, Sarvam Vision OCR, Prism Safety Gate & Sandbox; local Windows mode adds OS control for Notepad, clipboard, media & screenshots)*
 >
 > **Problem Solved:** Most people procrastinate on **two everyday friction points** — dense books/PDFs they never finish reading, and messy laptop chores. **TaskMitra Studio** combines **Katha Studio** (a cinema-gapless 48 kHz multi-voice Indic storytelling studio designed so babies, children, students, and grandparents hear sweet, natural, distinct voices with zero dead air) with **JARVIS Core** (a Tenglish/Hinglish/English Windows desktop agent guarded by a real-time **Sarvam Prism Safety Gate** and full **Undo Ledger**).
+
+---
+
+## Screenshots
+
+| Katha Studio Theater (13 Products · Dictate · Dub Studio · Sweetness Gate) | JARVIS Core (Prism Safety Gate · Undo Ledger) |
+| --- | --- |
+| ![Katha Studio Theater](docs/screenshots/katha_studio.png) | ![JARVIS Core HUD](docs/screenshots/jarvis_core.png) |
 
 ---
 

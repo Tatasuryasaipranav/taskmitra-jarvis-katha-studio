@@ -1327,6 +1327,18 @@ function bindEvents() {
     finally { btn.disabled = false; btn.textContent = "Spark Story Ideas"; }
   });
 
+  // One-click instant demo button on the empty stage (great for first-time judges!)
+  $("#quickDemoStageBtn")?.addEventListener("click", () => {
+    const books = state.library?.starter_books || [];
+    if (books.length) state.selectedBookId = books[0].id;
+    state.inputTab = "starters";
+    $$(".itab").forEach((b) => b.classList.toggle("active", b.dataset.itab === "starters"));
+    $$(".ipane").forEach((p) => p.classList.toggle("active", p.id === "ipane-starters"));
+    $("#lengthSelect").value = "quick";
+    renderStarters();
+    $("#generateBtn").click();
+  });
+
   // Generate Fresh Multi-Act Episode
   $("#generateBtn").addEventListener("click", async () => {
     let title = "", sourceText = "", genre = "Story", accent = "#E8A849";

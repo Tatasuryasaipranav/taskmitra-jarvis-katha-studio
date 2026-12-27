@@ -6,6 +6,7 @@ backup_kathaverse/
 demo/
 tests/
 scripts/
+docs/
 __pycache__/
 *.mp3
 *.wav

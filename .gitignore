@@ -6,6 +6,7 @@ __pycache__/
 *.webm
 *.zip
 *.png
+!docs/screenshots/*.png
 data/
 backup_kathaverse/
 demo/
