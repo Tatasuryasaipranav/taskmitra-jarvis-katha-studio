@@ -3,6 +3,8 @@
 All notable hackathon milestones for **TaskMitra JARVIS × Katha Studio** (*Sarvam AI Year-End Hackathon, Dec 25 – Dec 30, 2026*).
 
 ## Day 3 — Dec 27, 2026
+- **Demo Video** — Published 60s YouTube demo (`https://youtu.be/U0sFvJkstCQ`) featuring real mastered 48 kHz multi-voice episode audio and live app UI, linked at the top of `README.md`.
+- **`815b63e`** — Added complete GitHub docs suite (`docs/ARCHITECTURE.md`, `docs/API.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.env.example`, issue/PR templates) and updated repo description + 9 topics.
 - **`a255905`** — Fixed CI audit test (`SARVAM_API_KEY` presence mock on secretless runners); **GitHub Actions CI passing**.
 - **`fe021ef`** — Added GitHub Actions CI workflow (`.github/workflows/ci.yml`), MIT `LICENSE`, verified UI screenshots in `docs/screenshots/`, Open Graph / Twitter Card metadata, `/docs` link, and **1-click Instant 2-Min Demo Story** button on empty stage.
 - **`ea14521`** — Security & audit hardening:
