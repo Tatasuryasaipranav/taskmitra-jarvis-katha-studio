@@ -1,0 +1,24 @@
+# Changelog
+
+All notable hackathon milestones for **TaskMitra JARVIS × Katha Studio** (*Sarvam AI Year-End Hackathon, Dec 25 – Dec 30, 2026*).
+
+## Day 3 — Dec 27, 2026
+- **`a255905`** — Fixed CI audit test (`SARVAM_API_KEY` presence mock on secretless runners); **GitHub Actions CI passing**.
+- **`fe021ef`** — Added GitHub Actions CI workflow (`.github/workflows/ci.yml`), MIT `LICENSE`, verified UI screenshots in `docs/screenshots/`, Open Graph / Twitter Card metadata, `/docs` link, and **1-click Instant 2-Min Demo Story** button on empty stage.
+- **`ea14521`** — Security & audit hardening:
+  - Strict `_safe_episode_dir()` path traversal guard across all episode storage operations.
+  - `_safe_error_detail()` stripping raw SDK HTTP headers from error responses + `job_id` validation (`400`/`404`).
+  - Upload & base64 size caps (`16M` chars, `15 MB`/file, `25 MB` / `10` files combined).
+  - Security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) + inline SVG `/favicon.ico` (`200`).
+  - Serverless `/tmp` disk headroom threshold (`0.05 GB` on Vercel → **7/7 audit checks `pass`**).
+  - Expanded test suite to **15 deterministic unit & regression tests**.
+- **`6e30abd`** — Added optional [`samvaad_bridge.py`](samvaad_bridge.py) (`GET /api/katha/voice-agent/samvaad`) & honest [`docs/COWORK_AND_SAMVAAD.md`](docs/COWORK_AND_SAMVAAD.md) setup guide.
+- **`c0aa792` / `fb27e16`** — Added **Sarvam Dictate (`dictate-v1`)**, **Content Studio Dubbing (`client.dubbing`)**, **Malayalam (`ml-IN`)** & **Odia (`od-IN` / `or-IN`)** 100%-native casts (**10 Indian languages + English, 13 live Sarvam products**), `Cache-Control: no-store` on `/`, `scripts/render_demo_video.py` (60s H.264/AAC MP4 with real mastered episode audio), and initial 11-test suite.
+
+## Day 2 — Dec 26, 2026
+- **`7a4470c`** — Integrated **Sarvam Token Factory** serverless open-weight Story Spark brainstormer (`gemma4`, `qwen38-27b`, `deepseekv4.1-flash-1214`), verified live on Vercel with SSO Protection disabled, and upgraded `README.md` with architecture diagram & gapless benchmarks.
+
+## Day 1 — Dec 25, 2026
+- **`b96e9d4`** — Fixed Linux serverless `psutil.sensors_battery()` crash & unkeyed library read guards on Vercel.
+- **`83fb37d`** — Added Vercel Fluid Compute configuration (`vercel.json`, `.vercelignore`, `HTTP 206` MP3 chunked streaming).
+- **`ce6b6a2`** — Initial public release: **Katha Studio** (natural, sweet, 100%-native 48 kHz multi-voice storytelling, Sweetness Gate, cinema-gapless `audio_master.py`, Sarvam Vision multi-photo/PDF OCR, Pause & Ask Companion, Pronunciation Dictionary, Instant Voice Cloning) + **JARVIS Core** (16 allowlisted OS tools, Prism Safety Gate, Undo Ledger) + 24-hour internal audit.

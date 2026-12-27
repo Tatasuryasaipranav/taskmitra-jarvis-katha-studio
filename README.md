@@ -167,6 +167,22 @@ Deployed on **Vercel Fluid Compute** (Python 3.12, `maxDuration: 300s`, `HTTP 20
 
 ---
 
+## Documentation
+
+| Doc | Contents |
+| --- | --- |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | System diagram, cinema-gapless DSP math, Vercel vs local runtime & security design |
+| [`docs/API.md`](docs/API.md) | Complete REST API reference for every endpoint + `curl` examples |
+| [`docs/COWORK_AND_SAMVAAD.md`](docs/COWORK_AND_SAMVAAD.md) | Optional hosted **Samvaad Voice Agents** & **Indus Cowork** setup playbooks |
+| [`CHANGELOG.md`](CHANGELOG.md) | Day 1 → Day 3 hackathon engineering log with commit hashes |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Setup guide, native-voice rules & verification checklist |
+| [`SECURITY.md`](SECURITY.md) | Threat controls, upload limits & vulnerability disclosure |
+| [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Community standards |
+| [`.env.example`](.env.example) | Safe environment variable template |
+| [`LICENSE`](LICENSE) | MIT License |
+
+---
+
 ## Verified Sarvam SDK / API Engineering Findings
 
 1. `client.pronunciation_dictionary.list()` returns plain string IDs (`['p_8a3d953d']`) instead of objects.
@@ -174,6 +190,7 @@ Deployed on **Vercel Fluid Compute** (Python 3.12, `maxDuration: 300s`, `HTTP 20
 3. `bulbul:v4-pro` in `sarvamai==0.1.54a1` requires `language_code` rather than `target_language_code`.
 4. `mayura:v1` can invert Telugu kinship pronouns (e.g. `మీ నాన్నకు` → `"my father"`).
 5. `kunal_hi_kids` persona renders with a deep adult register rather than a child-like voice during Hindi storytelling — replaced with `ritu_hi_kids` / `chhavi_hi_kids`.
+6. Content Studio Dubbing (`client.dubbing`) expects ISO `or-IN` for Odia while Bulbul TTS and Mayura Translate expect `od-IN` — `_dub_lang_code()` maps both automatically.
 
 ---
 
