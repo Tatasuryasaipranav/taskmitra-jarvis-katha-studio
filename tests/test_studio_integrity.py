@@ -117,7 +117,8 @@ class TestStudioIntegrity(unittest.TestCase):
                     self.assertNotIn(name, text, f"Unexpected key ref {name} in {fname}")
 
     def test_internal_audit_runs_clean(self):
-        report = internal_audit.run_audit(trigger="unittest")
+        with patch.dict(os.environ, {"SARVAM_API_KEY": "unit-test-key-presence-only"}, clear=False):
+            report = internal_audit.run_audit(trigger="unittest")
         self.assertIn(report["overall"], ("pass", "ok", "warn"))
         self.assertGreaterEqual(len(report["checks"]), 6)
 
