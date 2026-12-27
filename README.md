@@ -21,9 +21,9 @@
 
 [![Watch TaskMitra JARVIS x Katha Studio Demo](docs/screenshots/katha_studio.png)](https://youtu.be/U0sFvJkstCQ)
 
-| Katha Studio Theater (13 Products · Dictate · Dub Studio · Sweetness Gate) | JARVIS Core (Prism Safety Gate · Undo Ledger) |
-| --- | --- |
-| ![Katha Studio Theater](docs/screenshots/katha_studio.png) | ![JARVIS Core HUD](docs/screenshots/jarvis_core.png) |
+| Focus Sprint (`Resolution 05` · 105B + Prism + Bulbul) | Katha Studio Theater (13 Products · Dictate · Dub Studio) | JARVIS Core (Prism Safety Gate · Undo Ledger) |
+| --- | --- | --- |
+| ![Focus Sprint Execution Coach](docs/screenshots/focus_sprint.png) | ![Katha Studio Theater](docs/screenshots/katha_studio.png) | ![JARVIS Core HUD](docs/screenshots/jarvis_core.png) |
 
 ---
 
