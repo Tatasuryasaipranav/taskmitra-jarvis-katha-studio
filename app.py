@@ -20,6 +20,7 @@ from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+import focus_sprint
 import internal_audit
 import jarvis_agent
 import jarvis_tools
@@ -153,6 +154,21 @@ class DictateRequest(BaseModel):
 
 class DubEpisodeRequest(BaseModel):
     target_language_code: str = "hi-IN"
+
+
+class FocusPlanRequest(BaseModel):
+    goal: str = Field(..., min_length=3, max_length=600)
+    hours_available: float = Field(2.0, ge=0.5, le=12.0)
+    language_code: str = "en-IN"
+    model: str = "sarvam-105b"
+
+
+class FocusReplanRequest(BaseModel):
+    goal: str = Field(..., min_length=1, max_length=600)
+    remaining_sprints: List[Dict] = Field(default_factory=list)
+    minutes_left: int = Field(45, ge=15, le=360)
+    language_code: str = "en-IN"
+    reason: str = Field("fell behind", max_length=120)
 
 
 @app.get("/api/audit/status")
@@ -337,6 +353,38 @@ def voice_agent_status():
 @app.get("/api/katha/voice-agent/samvaad")
 def samvaad_bridge_status():
     return samvaad_bridge.build_samvaad_session_blueprint()
+
+
+# ── Resolution 05: Stop Procrastinating — Focus Sprint Coach ────────────────
+@app.post("/api/focus/plan")
+def create_focus_plan(payload: FocusPlanRequest):
+    try:
+        return focus_sprint.plan_focus_sprint(
+            goal=payload.goal,
+            hours_available=payload.hours_available,
+            language_code=payload.language_code,
+            model=payload.model,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=_safe_error_detail("Focus Sprint planning failed", exc)) from exc
+
+
+@app.post("/api/focus/replan")
+def adjust_focus_plan(payload: FocusReplanRequest):
+    try:
+        return focus_sprint.replan_focus_sprint(
+            goal=payload.goal,
+            remaining_sprints=payload.remaining_sprints,
+            minutes_left=payload.minutes_left,
+            language_code=payload.language_code,
+            reason=payload.reason,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=_safe_error_detail("Focus Sprint replanning failed", exc)) from exc
 
 
 @app.get("/api/katha/voices")

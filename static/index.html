@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+Bengali:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Gujarati:wght@400;600&family=Noto+Sans+Gurmukhi:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Malayalam:wght@400;600&family=Noto+Sans+Oriya:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Telugu:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=8" />
+  <link rel="stylesheet" href="/static/styles.css?v=10" />
 </head>
 <body>
   <div class="ambient-bg"></div>
@@ -44,6 +44,7 @@
 
     <nav class="mode-switch" role="tablist">
       <button type="button" class="nav-tab active" data-view="katha" role="tab">Katha Studio</button>
+      <button type="button" class="nav-tab" data-view="focus" role="tab">Focus Sprint</button>
       <button type="button" class="nav-tab" data-view="jarvis" role="tab">JARVIS Core</button>
     </nav>
 
@@ -353,6 +354,73 @@
         </div>
       </div>
     </section>
+
+    <!-- ══════════════ VIEW 3: FOCUS SPRINT (STOP PROCRASTINATING COACH) ══════════════ -->
+    <section id="view-focus" class="view">
+      <div class="katha-stats-strip">
+        <div class="ks-intro">
+          <span class="eyebrow mint">Resolution 05 · Stop Procrastinating</span>
+          <h2>Break paralysis into 2-minute starts, timed sprints &amp; zero-guilt voice coaching.</h2>
+        </div>
+        <div class="ks-counters">
+          <div class="counter-box"><strong id="focusDoneCount">0</strong><span>Done</span></div>
+          <div class="counter-box amber"><strong id="focusTotalMin">0m</strong><span>Planned</span></div>
+          <div class="counter-box cyan"><strong id="focusRiskPct">—</strong><span>Risk</span></div>
+        </div>
+      </div>
+
+      <div class="katha-grid">
+        <div class="card creator-card">
+          <label class="field">
+            <span>What are you putting off right now?</span>
+            <textarea id="focusGoalInput" rows="4" placeholder="e.g., I have an AI exam tomorrow and five chapters to study..."></textarea>
+          </label>
+          <div class="chip-row" style="margin:8px 0 12px;">
+            <button type="button" class="chip focus-preset" data-goal="AI exam tomorrow and five chapters to study">AI Exam (5 ch)</button>
+            <button type="button" class="chip focus-preset" data-goal="Finish my project report and demo slides in 2 hours">Project Report</button>
+            <button type="button" class="chip focus-preset" data-goal="Organize messy notes, clear emails, and revise formulas">Clear Backlog</button>
+          </div>
+          <div class="two-cols">
+            <label class="field compact">
+              <span>Time Available</span>
+              <select id="focusHoursSelect">
+                <option value="1">1 hour</option>
+                <option value="2" selected>2 hours</option>
+                <option value="3">3 hours</option>
+                <option value="4">4 hours</option>
+              </select>
+            </label>
+            <label class="field compact">
+              <span>Coach Language</span>
+              <select id="focusLangSelect">
+                <option value="en-IN">English (IN)</option>
+              </select>
+            </label>
+          </div>
+          <label class="field compact" style="margin-top:8px;">
+            <span>Planner Model (Benchmarked)</span>
+            <select id="focusModelSelect">
+              <option value="sarvam-105b" selected>Sarvam 105B (Fastest · 267 ms)</option>
+              <option value="qwen38-27b">Token Factory · Qwen 3.8 27B (410 ms)</option>
+              <option value="deepseekv4.1-flash-1214">Token Factory · DeepSeek V4.1 Flash (462 ms)</option>
+              <option value="gemma4">Token Factory · Gemma 4 31B (969 ms)</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn-cta" id="planFocusBtn" style="margin-top:12px;">Plan My Focus Sprint</button>
+          <div id="focusStatus" class="gen-status" hidden></div>
+        </div>
+
+        <div class="card stage-card">
+          <div id="focusEmptyStage" class="empty-stage">
+            <div class="lamp-orb" style="background:radial-gradient(circle,#6EE7B7,#22D3EE);"></div>
+            <span class="eyebrow mint">Zero-Guilt Execution Coach</span>
+            <h2>Start small. Beat overwhelm in 120 seconds.</h2>
+            <p><strong>Sarvam Prism</strong> diagnoses your procrastination barrier, <strong>Sarvam 105B</strong> builds realistic timed sprints, <strong>Bulbul v4-flash</strong> speaks warm encouragement, and any hard chapter turns into a <strong>Katha Study Recap</strong> in 1 click.</p>
+          </div>
+          <div id="focusActiveView" hidden></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="footer">
@@ -390,6 +458,6 @@
   </div>
 
   <div class="toast-host" id="toastHost" aria-live="polite"></div>
-  <script src="/static/app.js?v=9"></script>
+  <script src="/static/app.js?v=10"></script>
 </body>
 </html>

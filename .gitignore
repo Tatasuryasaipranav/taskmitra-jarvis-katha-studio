@@ -3,6 +3,7 @@ venv/
 __pycache__/
 *.wav
 *.mp3
+!assets/featured_episode/*.mp3
 *.webm
 *.zip
 *.png

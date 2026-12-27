@@ -3,6 +3,7 @@
 All notable hackathon milestones for **TaskMitra JARVIS × Katha Studio** (*Sarvam AI Year-End Hackathon, Dec 25 – Dec 30, 2026*).
 
 ## Day 3 — Dec 27, 2026
+- **Focus Sprint (`Resolution 05: Stop Procrastinating`) + Instant Vercel Demo + Benchmarks** — Added `focus_sprint.py` (`sarvam-prism` friction diagnosis, `sarvam-105b` timed sprint planner & `"I Fell Behind · Replan"`, `bulbul:v4-flash` spoken coach, live Pomodoro timer, 1-click Katha Study Recap bridge), pre-seeded featured 48 kHz gapless episode (`assets/featured_episode/`) for instant Vercel cold-start playback, `docs/BENCHMARKS.md` (`sarvam-105b` **`267 ms`** vs `qwen38-27b` `410 ms` vs `deepseekv4.1-flash-1214` `462 ms` vs `gemma4` `969 ms`), UI select alignment polish, and **19 passing tests**.
 - **Demo Video** — Published 60s YouTube demo (`https://youtu.be/U0sFvJkstCQ`) featuring real mastered 48 kHz multi-voice episode audio and live app UI, linked at the top of `README.md`.
 - **`815b63e`** — Added complete GitHub docs suite (`docs/ARCHITECTURE.md`, `docs/API.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, `.env.example`, issue/PR templates) and updated repo description + 9 topics.
 - **`a255905`** — Fixed CI audit test (`SARVAM_API_KEY` presence mock on secretless runners); **GitHub Actions CI passing**.

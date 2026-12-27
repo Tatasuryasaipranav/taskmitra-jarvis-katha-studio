@@ -122,7 +122,11 @@ Raw TTS clips contain **115–262 ms** of leading/trailing silence, and swapping
 
 ## Key Features
 
+- **Focus Sprint (`Resolution 05: Stop Procrastinating`)**
+  - Breaks any dreaded goal (e.g. *"AI exam tomorrow, 5 chapters to study"*) into a **2-minute anti-paralysis starter** + realistic timed sprints (`sarvam-105b` **267 ms** planner) with **`sarvam-prism` procrastination barrier & risk scoring**.
+  - Live **Pomodoro countdown timer** with Web Audio chime, **48 kHz `bulbul:v4-flash` zero-guilt spoken coach** in 10 Indian languages (+ English), **`I Fell Behind · Replan`** dynamic compression, and 1-click **`Turn into Katha Study Recap`** bridge!
 - **Katha Studio**
+  - **Pre-loaded featured 48 kHz gapless episode** on Vercel cold starts so first-time visitors hear real 3-voice Indic audio in **0.2 seconds**.
   - Starter stories, short seed expansion (e.g. `"two cats"`, `"tomato, lady's finger and chili"`), full pasted chapters, and **multi-photo / PDF Sarvam Vision OCR** (`Faithful Original Story` mode).
   - **Sarvam Dictate (`dictate-v1`)**: speak story ideas naturally and get clean, filler-free text right into the editor.
   - **Token Factory Story Spark** (`gemma4`, `qwen38-27b`, `deepseekv4.1-flash-1214`) to generate 3 fresh bedtime/study ideas in 1 click.
@@ -178,6 +182,7 @@ Deployed on **Vercel Fluid Compute** (Python 3.12, `maxDuration: 300s`, `HTTP 20
 | --- | --- |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | System diagram, cinema-gapless DSP math, Vercel vs local runtime & security design |
 | [`docs/API.md`](docs/API.md) | Complete REST API reference for every endpoint + `curl` examples |
+| [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) | Live 4-model latency benchmark (`sarvam-105b`: **`267 ms`**!) & gapless audio table |
 | [`docs/COWORK_AND_SAMVAAD.md`](docs/COWORK_AND_SAMVAAD.md) | Optional hosted **Samvaad Voice Agents** & **Indus Cowork** setup playbooks |
 | [`CHANGELOG.md`](CHANGELOG.md) | Day 1 → Day 3 hackathon engineering log with commit hashes |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Setup guide, native-voice rules & verification checklist |

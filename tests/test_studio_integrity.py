@@ -16,6 +16,7 @@ import numpy as np
 
 import app as studio_app
 import audio_master
+import focus_sprint
 import internal_audit
 import jarvis_agent
 import jarvis_tools
@@ -147,6 +148,42 @@ class TestStudioIntegrity(unittest.TestCase):
         fav = studio_app.serve_favicon()
         self.assertEqual(fav.media_type, "image/svg+xml")
         self.assertIn(b"<svg", fav.body)
+
+    def test_focus_sprint_routes_registered(self):
+        routes = {r.path for r in studio_app.app.routes}
+        self.assertIn("/api/focus/plan", routes)
+        self.assertIn("/api/focus/replan", routes)
+
+    def test_focus_sprint_replan_all_done_graceful(self):
+        with patch.object(focus_sprint, "_speak_coach", return_value={"audio_base64": "", "mime_type": "audio/mp3", "speaker": "x"}):
+            res = focus_sprint.replan_focus_sprint(
+                goal="Study Python",
+                remaining_sprints=[{"title": "Ch 1", "minutes": 20, "done": True}],
+                minutes_left=30,
+            )
+        self.assertEqual(res["sprints"], [])
+        self.assertIn("complete", res["coach_script_english"].lower())
+
+    def test_featured_episode_asset_exists_and_gapless(self):
+        mp3 = library_store.FEATURED_DIR / "full_episode.mp3"
+        meta = library_store.FEATURED_DIR / "episode.json"
+        self.assertTrue(mp3.exists())
+        self.assertGreater(mp3.stat().st_size, 500_000)
+        self.assertTrue(meta.exists())
+        import json
+        ep = json.loads(meta.read_text(encoding="utf-8"))
+        self.assertEqual(ep["mastering"]["mode"], "cinema-gapless")
+        self.assertTrue(all("start_sec" in ln for ln in ep["lines"]))
+
+    def test_seed_featured_populates_empty_store(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as td:
+            with patch.object(library_store, "EPISODES_DIR", Path(td) / "episodes"):
+                seeded = library_store._seed_featured_unlocked(library_store._default_data())
+                self.assertEqual(len(seeded["episodes"]), 1)
+                ep_id = seeded["episodes"][0]["id"]
+                self.assertTrue((Path(td) / "episodes" / ep_id / "full_episode.mp3").exists())
 
 
 if __name__ == "__main__":

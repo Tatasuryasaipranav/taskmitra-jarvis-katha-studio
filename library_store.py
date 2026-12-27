@@ -280,17 +280,47 @@ def _default_data() -> Dict[str, Any]:
     }
 
 
+FEATURED_DIR = Path(__file__).parent / "assets" / "featured_episode"
+
+
+def _seed_featured_unlocked(data: Dict[str, Any]) -> Dict[str, Any]:
+    """Seed one real pre-mastered 48 kHz gapless episode on fresh installs / Vercel cold starts."""
+    meta_path = FEATURED_DIR / "episode.json"
+    mp3_path = FEATURED_DIR / "full_episode.mp3"
+    if not meta_path.exists() or not mp3_path.exists():
+        return data
+    if data.get("episodes"):
+        return data
+    try:
+        ep = json.loads(meta_path.read_text(encoding="utf-8"))
+        ep_dir = _safe_episode_dir(ep.get("id", ""))
+        if ep_dir is None:
+            return data
+        ep_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(mp3_path, ep_dir / "full_episode.mp3")
+        data["episodes"] = [ep]
+        data["stats"]["episodes_created"] = max(1, int(data["stats"].get("episodes_created", 0) or 0))
+    except Exception:
+        return data
+    return data
+
+
 def _load_unlocked() -> Dict[str, Any]:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     EPISODES_DIR.mkdir(parents=True, exist_ok=True)
     if not STORE_PATH.exists():
-        data = _default_data()
+        data = _seed_featured_unlocked(_default_data())
         STORE_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
         return data
     try:
-        return json.loads(STORE_PATH.read_text(encoding="utf-8"))
+        data = json.loads(STORE_PATH.read_text(encoding="utf-8"))
+        if not data.get("episodes"):
+            data = _seed_featured_unlocked(data)
+            if data.get("episodes"):
+                STORE_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        return data
     except json.JSONDecodeError:
-        data = _default_data()
+        data = _seed_featured_unlocked(_default_data())
         STORE_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
         return data
 

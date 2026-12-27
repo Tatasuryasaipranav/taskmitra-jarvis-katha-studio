@@ -289,6 +289,7 @@ function renderLanguages() {
   $("#kathaLangSelect").innerHTML = opts;
   $("#visionLangSelect").innerHTML = opts;
   $("#jarvisLangSelect").innerHTML = opts;
+  if ($("#focusLangSelect")) { $("#focusLangSelect").innerHTML = opts; $("#focusLangSelect").value = "en-IN"; }
   $("#visionLangSelect").value = "en-IN";
   $("#jarvisLangSelect").value = "en-IN";
   renderCastPreview();
@@ -1410,6 +1411,205 @@ function bindEvents() {
       toast("Seeded messy demo files into data/demo_downloads/");
     } catch (err) { toast(err.message, true); }
   });
+
+  // ── Focus Sprint (Resolution 05: Stop Procrastinating) ────────────────────
+  $$(".focus-preset").forEach((b) => b.addEventListener("click", () => {
+    $("#focusGoalInput").value = b.dataset.goal || "";
+  }));
+  $("#planFocusBtn")?.addEventListener("click", planFocusSprintUi);
+}
+
+const focusState = { plan: null, timerId: null, remainingSec: 0, activeIdx: 0, running: false };
+
+function fmtTimer(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function stopFocusTimer() {
+  if (focusState.timerId) { clearInterval(focusState.timerId); focusState.timerId = null; }
+  focusState.running = false;
+}
+
+function playGentleBell() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.frequency.value = 528;
+    g.gain.setValueAtTime(0.18, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.9);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.95);
+  } catch (_) {}
+}
+
+function renderFocusPlan(plan) {
+  focusState.plan = plan;
+  $("#focusEmptyStage").hidden = true;
+  const view = $("#focusActiveView");
+  view.hidden = false;
+  const doneCount = (plan.sprints || []).filter((s) => s.done).length;
+  const totalCount = (plan.sprints || []).length || 1;
+  const pct = Math.round((doneCount / totalCount) * 100);
+  if ($("#focusDoneCount")) $("#focusDoneCount").textContent = `${doneCount}/${totalCount}`;
+  if ($("#focusTotalMin")) $("#focusTotalMin").textContent = `${plan.total_planned_min || 0}m`;
+  if ($("#focusRiskPct")) $("#focusRiskPct").textContent = plan.friction ? `${plan.friction.risk_pct}%` : "—";
+  const activeSprint = (plan.sprints || [])[focusState.activeIdx] || (plan.sprints || [])[0];
+  if (!focusState.running && focusState.remainingSec <= 0 && activeSprint) {
+    focusState.remainingSec = (activeSprint.minutes || 20) * 60;
+  }
+  const coachSrc = plan.coach_audio?.audio_base64 ? `data:audio/mp3;base64,${plan.coach_audio.audio_base64}` : "";
+
+  view.innerHTML = `
+    <div class="ep-head">
+      <div>
+        <span class="eyebrow mint">${esc(plan.friction?.friction_label || "Focus Plan")} · ${esc(plan.model_used || "sarvam-105b")}</span>
+        <h2>${esc(plan.plan_title || plan.goal)}</h2>
+        <div class="ep-meta">
+          <span class="meta-chip">${totalCount} sprints</span>
+          <span class="meta-chip">${plan.total_planned_min || 0} min total</span>
+          <span class="meta-chip" style="color:var(--mint)">Prism Risk: ${plan.friction?.risk_pct ?? 65}%</span>
+          <span class="meta-chip">${pct}% complete</span>
+        </div>
+      </div>
+      <div class="player-controls">
+        <button type="button" class="btn btn-amber btn-xs" id="focusReplanBtn">I Fell Behind · Replan</button>
+      </div>
+    </div>
+
+    <div class="reply-banner" style="margin:10px 0;">
+      <div class="tiny-note" style="margin:0 0 4px;"><strong>2-Minute Anti-Paralysis Starter:</strong> ${esc(plan.two_minute_starter)}</div>
+      <p style="margin:4px 0;">${esc(plan.coach_script_native)}</p>
+      ${plan.coach_script_english && plan.coach_script_english !== plan.coach_script_native ? `<small style="color:var(--muted)">EN: ${esc(plan.coach_script_english)}</small>` : ""}
+      ${coachSrc ? `<audio controls src="${coachSrc}" style="width:100%;height:34px;margin-top:8px;"></audio>` : ""}
+    </div>
+
+    <div class="focus-timer-box">
+      <div>
+        <div class="tiny-note" style="margin:0;">ACTIVE SPRINT: <strong>${esc(activeSprint?.title || "Done")}</strong></div>
+        <div class="timer-digits" id="focusTimerDigits">${fmtTimer(focusState.remainingSec)}</div>
+      </div>
+      <div class="player-controls">
+        <button type="button" class="btn btn-cyan btn-sm" id="focusTimerToggleBtn">${focusState.running ? "❚❚ Pause" : "▶ Start Timer"}</button>
+        <button type="button" class="btn btn-outline btn-xs" id="focusTimerResetBtn">Reset</button>
+      </div>
+    </div>
+
+    <div class="bar" style="margin-bottom:12px;"><i style="width:${pct}%"></i></div>
+
+    <div class="stack">
+      ${(plan.sprints || []).map((sp, i) => `
+        <div class="sprint-card ${sp.done ? "done" : ""}" style="${i === focusState.activeIdx ? "border-color:rgba(34,211,238,0.55);" : ""}">
+          <div class="sprint-top">
+            <label class="sprint-check"><input type="checkbox" class="focus-cb" data-idx="${i}" ${sp.done ? "checked" : ""} /><span>${i + 1}. ${esc(sp.title)}</span></label>
+            <span class="mono" style="color:var(--amber)">${sp.minutes}m${sp.break_after_min ? ` + ${sp.break_after_min}m break` : ""}</span>
+          </div>
+          <small style="color:var(--muted)">${esc(sp.micro_tip)}</small>
+          <div class="inline-row">
+            <button type="button" class="btn btn-outline btn-xs focus-load-btn" data-idx="${i}">Load Timer</button>
+            <button type="button" class="btn btn-outline btn-xs focus-katha-btn" data-idx="${i}">Turn into Katha Study Recap</button>
+          </div>
+        </div>`).join("")}
+    </div>
+    <div class="model-badges" style="margin-top:12px;">${(plan.models_used || []).map((m) => `<span class="m-badge">${esc(m)}</span>`).join("")}</div>
+  `;
+
+  $$(".focus-cb").forEach((cb) => cb.addEventListener("change", (e) => {
+    const idx = Number(e.target.dataset.idx);
+    plan.sprints[idx].done = e.target.checked;
+    if (e.target.checked && idx === focusState.activeIdx) {
+      const nextIdx = plan.sprints.findIndex((s) => !s.done);
+      if (nextIdx >= 0) { focusState.activeIdx = nextIdx; focusState.remainingSec = (plan.sprints[nextIdx].minutes || 20) * 60; stopFocusTimer(); }
+    }
+    renderFocusPlan(plan);
+  }));
+  $$(".focus-load-btn").forEach((btn) => btn.addEventListener("click", () => {
+    stopFocusTimer();
+    focusState.activeIdx = Number(btn.dataset.idx);
+    focusState.remainingSec = (plan.sprints[focusState.activeIdx]?.minutes || 20) * 60;
+    renderFocusPlan(plan);
+  }));
+  $$(".focus-katha-btn").forEach((btn) => btn.addEventListener("click", () => {
+    const sp = plan.sprints[Number(btn.dataset.idx)];
+    if (!sp) return;
+    switchView("katha");
+    state.inputTab = "paste";
+    $$(".itab").forEach((b) => b.classList.toggle("active", b.dataset.itab === "paste"));
+    $$(".ipane").forEach((p) => p.classList.toggle("active", p.id === "ipane-paste"));
+    $("#customTitle").value = sp.title;
+    $("#customText").value = sp.katha_recap_prompt || sp.title;
+    state.mode = "Study Recap";
+    $$("#modeChips .chip").forEach((c) => c.classList.toggle("active", c.dataset.mode === "Study Recap"));
+    $("#kathaLangSelect").value = plan.language_code || "en-IN";
+    renderCastPreview();
+    toast(`Loaded "${sp.title}" into Katha Studio — press Direct & Perform!`);
+  }));
+  $("#focusTimerToggleBtn")?.addEventListener("click", () => {
+    if (focusState.running) { stopFocusTimer(); renderFocusPlan(plan); return; }
+    focusState.running = true;
+    focusState.timerId = setInterval(() => {
+      focusState.remainingSec -= 1;
+      const d = $("#focusTimerDigits");
+      if (d) d.textContent = fmtTimer(focusState.remainingSec);
+      if (focusState.remainingSec <= 0) {
+        stopFocusTimer();
+        playGentleBell();
+        toast("Sprint complete! Check it off and enjoy your short break.");
+        renderFocusPlan(plan);
+      }
+    }, 1000);
+    renderFocusPlan(plan);
+  });
+  $("#focusTimerResetBtn")?.addEventListener("click", () => {
+    stopFocusTimer();
+    focusState.remainingSec = (plan.sprints[focusState.activeIdx]?.minutes || 20) * 60;
+    renderFocusPlan(plan);
+  });
+  $("#focusReplanBtn")?.addEventListener("click", async () => {
+    const rem = Math.max(15, Math.round((plan.sprints || []).filter((s) => !s.done).reduce((a, b) => a + b.minutes, 0) * 0.7));
+    const btn = $("#focusReplanBtn");
+    btn.disabled = true; btn.textContent = "Replanning…";
+    try {
+      const res = await api("/api/focus/replan", {
+        method: "POST",
+        body: JSON.stringify({ goal: plan.goal, remaining_sprints: plan.sprints, minutes_left: rem, language_code: plan.language_code }),
+      });
+      stopFocusTimer();
+      const doneOnes = (plan.sprints || []).filter((s) => s.done);
+      focusState.activeIdx = doneOnes.length;
+      focusState.remainingSec = (res.sprints?.[0]?.minutes || 15) * 60;
+      renderFocusPlan({ ...plan, sprints: [...doneOnes, ...(res.sprints || [])], total_planned_min: res.total_planned_min, two_minute_starter: res.two_minute_starter, coach_script_native: res.coach_script_native, coach_script_english: res.coach_script_english, coach_audio: res.coach_audio, models_used: res.models_used });
+      toast("Plan adjusted with zero guilt! Fresh short sprints ready.");
+    } catch (err) { toast(err.message, true); }
+    finally { btn.disabled = false; btn.textContent = "I Fell Behind · Replan"; }
+  });
+}
+
+async function planFocusSprintUi() {
+  const goal = ($("#focusGoalInput").value || "").trim();
+  if (goal.length < 3) return toast("Tell TaskMitra what you want to accomplish first.", true);
+  const btn = $("#planFocusBtn");
+  btn.disabled = true;
+  $("#focusStatus").hidden = false;
+  $("#focusStatus").innerHTML = `<div class="spinner"></div><span>Sarvam Prism + 105B + Bulbul v4-flash building your zero-guilt sprint plan…</span>`;
+  try {
+    stopFocusTimer();
+    focusState.activeIdx = 0;
+    focusState.remainingSec = 0;
+    const plan = await api("/api/focus/plan", {
+      method: "POST",
+      body: JSON.stringify({
+        goal,
+        hours_available: Number($("#focusHoursSelect").value || 2),
+        language_code: $("#focusLangSelect").value || "en-IN",
+        model: $("#focusModelSelect").value || "sarvam-105b",
+      }),
+    });
+    renderFocusPlan(plan);
+    toast("Your Focus Sprint plan & voice coach are ready!");
+  } catch (err) { toast(err.message, true); }
+  finally { btn.disabled = false; $("#focusStatus").hidden = true; }
 }
 
 function renderAuditStatus(aud) {

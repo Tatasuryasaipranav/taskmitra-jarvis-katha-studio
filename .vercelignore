@@ -9,6 +9,7 @@ scripts/
 docs/
 __pycache__/
 *.mp3
+!assets/featured_episode/*.mp3
 *.wav
 *.webm
 *.zip

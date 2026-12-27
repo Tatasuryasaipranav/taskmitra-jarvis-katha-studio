@@ -64,6 +64,15 @@ All errors return clean JSON `{ "detail": "..." }` without leaking raw upstream 
 
 ---
 
+## Focus Sprint (`Resolution 05: Stop Procrastinating`)
+
+| Method | Path | Body | Purpose |
+| --- | --- | --- | --- |
+| `POST` | `/api/focus/plan` | `{ goal, hours_available, language_code, model }` | Prism friction diagnosis + 2-minute starter + timed sprint plan + 48 kHz spoken coach |
+| `POST` | `/api/focus/replan` | `{ goal, remaining_sprints, minutes_left, language_code, reason }` | Zero-guilt dynamic re-planning when behind schedule + spoken encouragement |
+
+---
+
 ## JARVIS Core (Desktop OS Agent)
 
 | Method | Path | Purpose |
