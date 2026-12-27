@@ -8,3 +8,4 @@ __pycache__/
 *.png
 data/
 backup_kathaverse/
+demo/

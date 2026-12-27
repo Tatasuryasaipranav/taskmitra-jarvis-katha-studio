@@ -3,8 +3,8 @@
 **Sarvam AI Year-End Hackathon · Sovereign Indic AI Workspace**
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel)](https://taskmitra-jarvis-katha-studio.vercel.app)
-[![Sarvam AI](https://img.shields.io/badge/Powered%20by-11%20Sarvam%20AI%20Products-E8A849)](https://docs.sarvam.ai)
-[![Languages](https://img.shields.io/badge/Indic%20Languages-9-22D3EE)](#9-indian-languages-with-100-native-voices)
+[![Sarvam AI](https://img.shields.io/badge/Powered%20by-13%20Sarvam%20AI%20Products-E8A849)](https://docs.sarvam.ai)
+[![Languages](https://img.shields.io/badge/Indian%20Languages-10%20%2B%20English-22D3EE)](#10-indian-languages--english-with-100-native-voices)
 
 > **Live App:** https://taskmitra-jarvis-katha-studio.vercel.app *(cloud mode: full Katha Studio, Token Factory Story Spark, Sarvam Vision OCR, Prism Safety Gate & Sandbox; local Windows mode adds OS control for Notepad, clipboard, media & screenshots)*
 >
@@ -19,19 +19,22 @@ flowchart LR
     U[User · Voice / Text / PDF / Photos] --> KS[Katha Studio]
     U --> JC[JARVIS Core]
 
-    subgraph Council["Sarvam 3-Agent Council + Token Factory"]
+    subgraph Council["Sarvam 3-Agent Council + Token Factory + Dictate + Dubbing"]
+      DI["Voice Dictation\ndictate-v1"]
       TF["Story Spark\nToken Factory\n(Gemma 4 / Qwen 3.8 / DeepSeek V4.1)"]
       D["Director Agent\nsarvam-105b"]
       SC["Sweetness Critic\nsarvam-prism"]
       VC["Voice Companion\nsaaras:v4 + 105b-conversations + v4-flash"]
+      CS["Content Studio\nDubbing + SRT Export"]
     end
 
-    KS --> TF
+    KS --> DI --> TF
     KS --> V["Multi-page OCR\nsarvam-vision"]
     KS --> M["Colloquial Adaptation\nmayura:v1"]
     TF --> D --> SC --> TTS["48 kHz Synthesis\nbulbul:v4-flash / v4-pro\n+ Pronunciation Dict + Voice Clone"]
     TTS --> AM["Cinema Gapless Master\nffmpeg + numpy (30ms crossfade)"]
     AM --> P["Single Continuous Stream\nHTTP 206 Seeking + Live Subtitles"]
+    AM --> CS
     KS --> VC
 
     JC --> STT["saaras:v4"] --> PL["sarvam-105b Planner"] --> PG["sarvam-prism Safety Gate"]
@@ -42,7 +45,7 @@ flowchart LR
 
 ---
 
-## 11 Live Sarvam AI Products Integrated *(SARVAM_API_KEY only)*
+## 13 Live Sarvam AI Products Integrated *(SARVAM_API_KEY only)*
 
 | # | Product / Model | Role in TaskMitra Studio |
 | --- | --- | --- |
@@ -57,6 +60,8 @@ flowchart LR
 | 9 | **`pronunciation-dictionary`** | Custom Indic character & term pronunciations (`dict_id`) |
 | 10 | **`instant-voice-cloning`** *(beta)* | Optional Mom/Grandma cloned voice narration (with explicit consent checkbox) |
 | 11 | **`token-factory`** *(open-weight)* | **Story Spark** brainstormer letting users switch between **`gemma4`** (Gemma 4 31B), **`qwen38-27b`** (Qwen 3.8 27B), and **`deepseekv4.1-flash-1214`** (DeepSeek V4.1 Flash) on the same Sarvam API key |
+| 12 | **`dictate-v1`** *(Sarvam Dictate)* | Filler-free voice-to-story-script dictation (`POST /api/katha/dictate`) — removes `"um"`/`"uh"`, polishes punctuation, and handles Indic code-mix |
+| 13 | **`content-studio-dubbing`** *(Content Studio API)* | Multi-language episode MP3 + `.srt` subtitle dubbing via `client.dubbing` (`POST /api/katha/episodes/{id}/dub` & `GET /api/katha/dub/{job_id}`) |
 
 ---
 
@@ -77,19 +82,21 @@ Raw TTS clips contain **115–262 ms** of leading/trailing silence, and swapping
 
 ---
 
-## 9 Indian Languages with 100% Native Voices
+## 10 Indian Languages + English with 100% Native Voices
 
-| Language | Code | Native Highlight Cast (Auditioned) |
+| Language | Code | Native Highlight Cast (Auditioned / Live-Verified) |
 | --- | --- | --- |
 | Telugu | `te-IN` | `sravani_te_companion`, `mounika_te_narration`, `bindu_te_customer`, `lavanya_te_narration`, `charan_te_companion`, `chiranjeevi_te_stories`, `venkat_te_narration`, `pooja_te_conversation` |
 | Hindi | `hi-IN` | `roopa_hi_companion`, `suman_hi_companion`, `ratan_hi_latenight_warm`, `ritu_hi_kids`, `chhavi_hi_kids` |
-| English (IN) | `en-IN` | `aparna_en_companion`, `chandrika_en_stories`, `shubh_en_narration_gentle`, `nupur_en_kids` |
 | Tamil | `ta-IN` | `nila_ta_customer`, `meenakshi_ta_narration`, `thenmozhi_ta_customer`, `vijay_ta_narration` |
 | Kannada | `kn-IN` | `sahana_kn_customer`, `hamsa_kn_narration`, `spoorthi_kn_customer`, `prajwal_kn_narration` |
+| Malayalam | `ml-IN` | `anagha_ml_companion`, `nimisha_ml_companion`, `midhun_ml_companion`, `sreejith_ml_customer` |
+| Odia | `od-IN` (`or-IN` in dubbing) | `rashmita_or_companion`, `barsha_or_stories`, `debasish_or_narration`, `niranjan_or_companion`, `manas_or_customer`, `soumya_or_stories` |
 | Marathi | `mr-IN` | `ishita_mr_conversational`, `mrunal_mr_narration`, `rupali_mr_stories`, `soham_mr_narration` |
 | Bengali | `bn-IN` | `roopa_bn_conversational`, `arnab_bn_conversation` |
 | Gujarati | `gu-IN` | `pooja_gu_conversational`, `pooja_gu_customer`, `bhavik_gu_conversation` |
 | Punjabi | `pa-IN` | `harpreet_pa_narration`, `jaspal_pa_banking`, `anand_pa_conversation` |
+| English (IN) | `en-IN` | `aparna_en_companion`, `chandrika_en_stories`, `shubh_en_narration_gentle`, `nupur_en_kids` |
 
 ---
 
@@ -97,7 +104,9 @@ Raw TTS clips contain **115–262 ms** of leading/trailing silence, and swapping
 
 - **Katha Studio**
   - Starter stories, short seed expansion (e.g. `"two cats"`, `"tomato, lady's finger and chili"`), full pasted chapters, and **multi-photo / PDF Sarvam Vision OCR** (`Faithful Original Story` mode).
+  - **Sarvam Dictate (`dictate-v1`)**: speak story ideas naturally and get clean, filler-free text right into the editor.
   - **Token Factory Story Spark** (`gemma4`, `qwen38-27b`, `deepseekv4.1-flash-1214`) to generate 3 fresh bedtime/study ideas in 1 click.
+  - **Content Studio Dubbing (`client.dubbing`)**: send any finished episode MP3 to Sarvam Content Studio for cross-language audio + `.srt` subtitle dubbing.
   - **Sweetness Gate (`sarvam-prism`)** screening every line for gentle baby-safe wording before audio rendering.
   - **10–15 minute progressive multi-Act episodes** (`quick`, `short`, `full`, `grand`) with **unmuted direct `<audio controls>`**, **`⏮ Play from Start`**, **`▶ Resume` / `❚❚ Pause`**, live canvas waveform, and Web Audio ambient soundscapes (Rain, Night Forest, Library).
   - **Pause & Ask** interactive Voice Companion (`saaras:v4 → sarvam-105b-conversations → bulbul:v4-flash`) + 2-question retention quiz & XP streak.
@@ -129,6 +138,11 @@ Run the server:
 ```
 
 Open **http://127.0.0.1:8000**.
+
+Run the deterministic integrity test suite:
+```powershell
+.\venv\Scripts\python.exe -m unittest discover -s tests -v
+```
 
 ---
 

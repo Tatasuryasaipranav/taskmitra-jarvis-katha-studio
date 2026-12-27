@@ -651,10 +651,11 @@ function openEpisode(ep) {
         </div>
       </div>
       <div class="player-controls">
-        ${ep.full_audio_url ? `<a id="epDownloadBtn" class="btn btn-outline btn-xs" download="${esc(ep.id)}.mp3" href="${esc(ep.full_audio_url)}">Download MP3</a>` : ""}
+        ${ep.full_audio_url ? `<select id="dubTargetSelect" class="hud-select" style="height:28px;font-size:0.72rem;" title="Target language for Sarvam Content Studio Dubbing">${(state.library?.languages || []).filter((l) => l.code !== ep.language_code).map((l) => `<option value="${esc(l.code)}">Dub → ${esc(l.name)}</option>`).join("")}</select><button type="button" class="btn btn-outline btn-xs" id="dubEpisodeBtn" title="Send this episode MP3 to Sarvam Content Studio Dubbing API">Dub Studio</button><a id="epDownloadBtn" class="btn btn-outline btn-xs" download="${esc(ep.id)}.mp3" href="${esc(ep.full_audio_url)}">Download MP3</a>` : ""}
         <a class="btn btn-outline btn-xs" download="${esc(ep.id)}_script.txt" href="/api/katha/episodes/${encodeURIComponent(ep.id)}/script">Script</a>
       </div>
     </div>
+    <div id="dubStatusBox" class="tiny-note" style="margin:6px 0;" hidden></div>
 
     <div class="render-progress" id="renderProgress" ${isRendering ? "" : "hidden"}>
       <div class="rp-row">
@@ -838,6 +839,37 @@ function openEpisode(ep) {
     $$(".sl-en").forEach((el) => (el.hidden = !state.showEnglish));
   });
   bindScriptClicks();
+  $("#dubEpisodeBtn")?.addEventListener("click", async () => {
+    const btn = $("#dubEpisodeBtn");
+    const box = $("#dubStatusBox");
+    const tgt = $("#dubTargetSelect")?.value;
+    if (!tgt) return;
+    btn.disabled = true;
+    btn.textContent = "Dubbing…";
+    if (box) { box.hidden = false; box.textContent = "Uploading episode MP3 to Sarvam Content Studio Dubbing API…"; }
+    try {
+      const res = await api(`/api/katha/episodes/${encodeURIComponent(ep.id)}/dub`, {
+        method: "POST",
+        body: JSON.stringify({ target_language_code: tgt }),
+      });
+      if (box) {
+        box.innerHTML = `Content Studio job <strong>${esc(res.job_id)}</strong> started (${esc(res.source_language)} → ${esc(res.target_language)} · ${esc(res.engine)}). <button type="button" class="btn btn-outline btn-xs" id="dubPollBtn">Check Status</button>`;
+        $("#dubPollBtn")?.addEventListener("click", async () => {
+          try {
+            const st = await api(`/api/katha/dub/${encodeURIComponent(res.job_id)}`);
+            box.textContent = `Content Studio job ${res.job_id}: ${JSON.stringify(st.live?.status || st.live?.data?.status || st.live).slice(0, 180)}`;
+          } catch (e) { toast(e.message, true); }
+        });
+      }
+      toast("Sent to Sarvam Content Studio Dubbing!");
+    } catch (err) {
+      if (box) box.textContent = err.message;
+      toast(err.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Dub Studio";
+    }
+  });
   if (isRendering) startEpisodePolling(ep.id);
   $("#openAskBtn").addEventListener("click", () => { stopAudio(); syncHighlights(); $("#askDrawer").hidden = false; $("#askInput").focus(); });
   $("#closeAskBtn").addEventListener("click", () => ($("#askDrawer").hidden = true));
@@ -1088,17 +1120,34 @@ async function toggleMic(target) {
     state.recorder = rec;
     state.recTarget = target;
     if (target === "jarvis") setOrbMode("listening", "STOP", "Listening… speak naturally.");
+    else if (target === "dictate" && $("#dictateStoryBtn")) { $("#dictateStoryBtn").classList.add("recording"); $("#dictateStoryBtn").textContent = "■ Stop"; }
     else if ($("#askMicBtn")) { $("#askMicBtn").classList.add("recording"); $("#askMicBtn").textContent = "■ Stop"; }
     rec.ondataavailable = (ev) => ev.data.size > 0 && chunks.push(ev.data);
     rec.onstop = () => {
       stream.getTracks().forEach((t) => t.stop());
       if (target === "ask" && $("#askMicBtn")) { $("#askMicBtn").classList.remove("recording"); $("#askMicBtn").textContent = "● Record"; }
+      if (target === "dictate" && $("#dictateStoryBtn")) { $("#dictateStoryBtn").classList.remove("recording"); $("#dictateStoryBtn").textContent = "Dictate"; }
       const mime = rec.mimeType || "audio/webm";
       const ext = mime.includes("ogg") ? "ogg" : "webm";
       const reader = new FileReader();
-      reader.onloadend = () => {
+      reader.onloadend = async () => {
         const payload = { audio_base64: reader.result, audio_mime: mime, audio_filename: `${target}.${ext}` };
         if (target === "jarvis") runJarvisCommand("", payload);
+        else if (target === "dictate") {
+          const prev = $("#dictatePreview");
+          if (prev) { prev.hidden = false; prev.textContent = "Polishing with Sarvam Dictate (removing fillers & fixing punctuation)…"; }
+          try {
+            const lang = $("#kathaLangSelect").value || "auto";
+            const res = await api("/api/katha/dictate", { method: "POST", body: JSON.stringify({ ...payload, language_code: lang }) });
+            const cur = $("#customText").value.trim();
+            $("#customText").value = cur ? `${cur} ${res.polished_text}` : res.polished_text;
+            if (prev) prev.innerHTML = `<strong>Dictate (${esc(res.model)}):</strong> cleaned "${esc(res.raw_transcript)}" → <strong>"${esc(res.polished_text)}"</strong>`;
+            toast("Polished story idea with Sarvam Dictate!");
+          } catch (err) {
+            if (prev) prev.textContent = err.message;
+            toast(err.message, true);
+          }
+        }
         else { state.askAudio = payload; submitAsk(); }
       };
       reader.readAsDataURL(new Blob(chunks, { type: mime }));
@@ -1240,7 +1289,8 @@ function bindEvents() {
     finally { $("#visionExtractBtn").disabled = false; }
   });
 
-  // Token Factory Open-Weight Story Spark Brainstormer
+  // Token Factory Open-Weight Story Spark Brainstormer + Sarvam Dictate Mic
+  $("#dictateStoryBtn")?.addEventListener("click", () => toggleMic("dictate"));
   $("#sparkIdeasBtn")?.addEventListener("click", async () => {
     const btn = $("#sparkIdeasBtn");
     const theme = $("#customText").value.trim() || $("#customTitle").value.trim() || "cute friendly animals or kitchen vegetables";
@@ -1384,7 +1434,7 @@ async function init() {
     ]);
     state.health = health;
     state.library = lib;
-    $("#modelsBadge").textContent = `${health.models?.length || 11} Sarvam Products`;
+    $("#modelsBadge").textContent = `${health.models?.length || 13} Sarvam Products`;
     $("#modelsModalList").innerHTML = (health.models || [])
       .map((m) => `<div class="model-tile"><code>${esc(m.id)}</code><span>${esc(m.role)}</span></div>`)
       .join("");

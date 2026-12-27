@@ -1,7 +1,7 @@
 """TaskMitra JARVIS × Katha Studio — Unified Sovereign Indic AI Workspace.
 
 Sarvam AI Year-End Hackathon · Resolution 05: Stop Procrastinating
-Integrates 10 live Sarvam AI products (incl. early-access bulbul:v4-pro, instant-voice-cloning, pronunciation dictionary & cinema gapless 48 kHz mastering).
+Integrates 13 live Sarvam AI products (incl. early-access bulbul:v4-pro, dictate-v1, Content Studio dubbing, token-factory, instant-voice-cloning, pronunciation dictionary & cinema gapless 48 kHz mastering).
 
 Run with:
     python app.py
@@ -29,8 +29,8 @@ STATIC_DIR = Path(__file__).parent / "static"
 
 app = FastAPI(
     title="TaskMitra JARVIS × Katha Studio",
-    description="Sovereign Indic voice OS + sweet 48kHz children's audio storytelling studio (10 Sarvam AI products, Sweetness Gate, 24h internal audit).",
-    version="2.2.0",
+    description="Sovereign Indic voice OS + sweet 48kHz children's audio storytelling studio (13 Sarvam AI products, 10 Indian languages, Dictate, Content Studio Dubbing, Sweetness Gate, 24h internal audit).",
+    version="2.3.0",
 )
 
 
@@ -102,6 +102,17 @@ class BrainstormRequest(BaseModel):
     theme: str = Field("cute animals or kitchen vegetables", max_length=240)
     language_code: str = "te-IN"
     model: str = "gemma4"
+
+
+class DictateRequest(BaseModel):
+    audio_base64: str = Field(..., min_length=16)
+    audio_mime: str = "audio/webm"
+    audio_filename: str = "dictate.webm"
+    language_code: str = "auto"
+
+
+class DubEpisodeRequest(BaseModel):
+    target_language_code: str = "hi-IN"
 
 
 @app.get("/api/audit/status")
@@ -228,6 +239,48 @@ def brainstorm_stories(payload: BrainstormRequest):
         )
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Token Factory brainstorm failed: {str(exc)[:220]}") from exc
+
+
+@app.post("/api/katha/dictate")
+def dictate_story(payload: DictateRequest):
+    """Sarvam Dictate API: converts spoken ideas into clean, filler-free finished text."""
+    try:
+        raw = katha_service.decode_audio_payload(payload.audio_base64)
+        return katha_service.dictate_story_text(
+            raw,
+            mime_type=payload.audio_mime,
+            filename=payload.audio_filename,
+            language_code=payload.language_code,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Sarvam Dictate failed: {str(exc)[:220]}") from exc
+
+
+@app.post("/api/katha/episodes/{episode_id}/dub")
+def dub_episode(episode_id: str, payload: DubEpisodeRequest):
+    """Sarvam Content Studio Dubbing API: dub an episode MP3 + SRT into another Indian language."""
+    ep = library_store.get_episode(episode_id)
+    if not ep:
+        raise HTTPException(status_code=404, detail="Episode not found.")
+    try:
+        return katha_service.create_episode_dub_job(
+            episode=ep,
+            target_language_code=payload.target_language_code,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Content Studio dubbing failed: {str(exc)[:220]}") from exc
+
+
+@app.get("/api/katha/dub/{job_id}")
+def dub_status(job_id: str):
+    try:
+        return katha_service.get_dubbing_job_status(job_id)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Dubbing status error: {str(exc)[:220]}") from exc
 
 
 @app.get("/api/katha/voice-agent/status")
@@ -495,7 +548,7 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 @app.get("/")
 def serve_home():
-    return FileResponse(STATIC_DIR / "index.html")
+    return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-store"})
 
 
 if __name__ == "__main__":

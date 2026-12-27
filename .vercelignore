@@ -3,6 +3,9 @@
 venv/
 data/
 backup_kathaverse/
+demo/
+tests/
+scripts/
 __pycache__/
 *.mp3
 *.wav

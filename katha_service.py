@@ -45,6 +45,8 @@ ACTIVE_MODELS = [
     {"id": "pronunciation-dict", "role": "Custom Indic character pronunciations"},
     {"id": "instant-voice-cloning", "role": "Optional Mom/Grandma cloned voice narration (beta)"},
     {"id": "token-factory", "role": "Open-weight Story Spark brainstormer (Gemma 4 / Qwen 3.8 / DeepSeek V4.1)"},
+    {"id": "dictate-v1", "role": "Filler-free voice-to-story dictation & Indic script polish"},
+    {"id": "content-studio-dubbing", "role": "Sarvam Content Studio multi-language audio & SRT dubbing"},
 ]
 
 TOKEN_FACTORY_MODELS: List[Dict[str, Any]] = [
@@ -924,6 +926,147 @@ def transcribe_audio(
     return {
         "transcript": (getattr(res, "transcript", "") or "").strip(),
         "language_code": getattr(res, "language_code", language_code) or language_code,
+    }
+
+
+def _to_wav_16k(audio_bytes: bytes, suffix: str = ".webm") -> Optional[bytes]:
+    """Transcode browser MediaRecorder audio to 16 kHz mono WAV via bundled ffmpeg when needed."""
+    import subprocess
+    try:
+        ffmpeg_exe = audio_master._get_ffmpeg_exe()
+    except Exception:
+        return None
+    src_path = dst_path = None
+    try:
+        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as sf:
+            sf.write(audio_bytes)
+            src_path = sf.name
+        dst_path = src_path + ".wav"
+        proc = subprocess.run(
+            [ffmpeg_exe, "-y", "-i", src_path, "-ac", "1", "-ar", "16000", dst_path],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=25,
+        )
+        if proc.returncode == 0 and Path(dst_path).exists():
+            return Path(dst_path).read_bytes()
+    except Exception:
+        return None
+    finally:
+        for p in (src_path, dst_path):
+            if p and Path(p).exists():
+                try:
+                    Path(p).unlink()
+                except Exception:
+                    pass
+    return None
+
+
+def dictate_story_text(
+    audio_bytes: bytes,
+    *,
+    mime_type: str = "audio/webm",
+    filename: str = "dictate.webm",
+    language_code: str = "auto",
+) -> Dict[str, Any]:
+    """Sarvam Dictate API: turns spoken story ideas into clean, filler-free finished text."""
+    if not audio_bytes:
+        raise ValueError("Empty audio clip received.")
+    if not is_api_key_configured():
+        raise RuntimeError("SARVAM_API_KEY is missing.")
+    codec, safe_mime = _detect_codec(mime_type, filename)
+    send_bytes = audio_bytes
+    send_name = filename or f"dictate.{codec}"
+    send_mime = safe_mime
+    if codec not in ("wav", "mp3", "m4a", "flac"):
+        wav_bytes = _to_wav_16k(audio_bytes, suffix=f".{codec}")
+        if wav_bytes:
+            send_bytes = wav_bytes
+            send_name = "dictate.wav"
+            send_mime = "audio/wav"
+
+    client = get_client()
+    lang_param = language_code if language_code and language_code != "unknown" else "auto"
+    if lang_param == "od-IN":
+        lang_param = "or-IN"
+    res = client.dictate.transcribe(
+        file=(send_name, send_bytes, send_mime),
+        language_code=lang_param,
+        mode="codemix" if lang_param != "en-IN" else "transcribe",
+    )
+    return {
+        "model": getattr(res, "model", "dictate-v1"),
+        "raw_transcript": (getattr(res, "transcript", "") or "").strip(),
+        "polished_text": (getattr(res, "text", "") or getattr(res, "transcript", "") or "").strip(),
+        "language_code": getattr(res, "language_code", lang_param) or lang_param,
+        "corrections": [str(c) for c in (getattr(res, "corrections", None) or [])],
+    }
+
+
+def _dub_lang_code(code: str) -> str:
+    """Content Studio dubbing uses ISO `or-IN` for Odia whereas Bulbul/Mayura use `od-IN`."""
+    return "or-IN" if code == "od-IN" else code
+
+
+def create_episode_dub_job(
+    *,
+    episode: Dict[str, Any],
+    target_language_code: str,
+) -> Dict[str, Any]:
+    """Send a Katha Studio episode MP3 to Sarvam Content Studio Dubbing API for audio + SRT export."""
+    if not is_api_key_configured():
+        raise RuntimeError("SARVAM_API_KEY is missing.")
+    audio_path = library_store.get_episode_audio_path(episode["id"], line_index=None)
+    if not audio_path or not audio_path.exists():
+        raise ValueError("Generate or select an episode with full audio before dubbing.")
+    src_code = _dub_lang_code(episode.get("language_code", "en-IN"))
+    tgt_code = _dub_lang_code(target_language_code)
+    if src_code == tgt_code:
+        raise ValueError("Pick a different target language than the episode's original language.")
+
+    client = get_client()
+    created = client.dubbing.create(
+        source_language_code=src_code,
+        target_language_codes=[tgt_code],
+        export_options=["audio", "srt"],
+        pace_preset="normal",
+        register="modern-colloquial",
+        job_name=f"katha-{episode['id'][:20]}-{tgt_code}",
+    )
+    data = getattr(created, "data", None)
+    job_id = getattr(data, "job_id", "")
+    upload_url = getattr(data, "upload_url", "")
+    if not job_id or not upload_url:
+        raise RuntimeError("Sarvam Content Studio did not return a valid dubbing job ID.")
+
+    client.dubbing.upload(upload_url, audio_path, content_type="audio/mpeg")
+    started = client.dubbing.start(job_id)
+    return {
+        "job_id": job_id,
+        "status": getattr(started, "status", "started"),
+        "source_language": src_code,
+        "target_language": tgt_code,
+        "engine": getattr(data, "tts_engine", "sarvam_dub_pro"),
+    }
+
+
+def get_dubbing_job_status(job_id: str) -> Dict[str, Any]:
+    """Poll live progress and export links from Sarvam Content Studio Dubbing API."""
+    if not is_api_key_configured():
+        raise RuntimeError("SARVAM_API_KEY is missing.")
+    client = get_client()
+    live = client.dubbing.get_live_status(job_id)
+    export_info: Any = None
+    try:
+        exp = client.dubbing.get_export_status(job_id)
+        export_info = exp.model_dump() if hasattr(exp, "model_dump") else str(exp)
+    except Exception:
+        export_info = None
+    live_dict = live.model_dump() if hasattr(live, "model_dump") else {"raw": str(live)}
+    return {
+        "job_id": job_id,
+        "live": live_dict,
+        "exports": export_info,
     }
 
 

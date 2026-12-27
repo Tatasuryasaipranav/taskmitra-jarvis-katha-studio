@@ -109,6 +109,26 @@ VOICE_ARCHETYPES: Dict[str, Dict[str, Dict[str, Any]]] = {
         "brother":     {"label": "Brother / Veer",    "speaker": "anand_pa_conversation",   "pace": 1.01, "pitch": 0.00, "loudness": 1.00, "color": "#38BDF8", "desc": "Friendly brother"},
         "friend":      {"label": "Friend / Character","speaker": "jaspal_pa_banking",       "pace": 1.00, "pitch": 0.00, "loudness": 1.00, "color": "#34D399", "desc": "Playful friend"},
     },
+    "ml-IN": {
+        "mother":      {"label": "Mother / Amma",     "speaker": "anagha_ml_companion",     "pace": 1.00, "pitch": 0.00, "loudness": 1.00, "color": "#F08CAE", "desc": "Warm, loving native Malayalam Amma"},
+        "grandmother": {"label": "Grandmother / Muthassi","speaker": "nimisha_ml_companion","pace": 0.98, "pitch": 0.00, "loudness": 1.00, "color": "#E8A849", "desc": "Soft, gentle Muthassi storyteller"},
+        "grandfather": {"label": "Grandfather / Muthachan","speaker": "midhun_ml_companion","pace": 0.98, "pitch": 0.00, "loudness": 1.00, "color": "#58B59B", "desc": "Cozy, calm Muthachan voice"},
+        "father":      {"label": "Father / Achan",    "speaker": "sreejith_ml_customer",    "pace": 1.00, "pitch": 0.00, "loudness": 1.00, "color": "#22D3EE", "desc": "Kind, clear Achan voice"},
+        "little_boy":  {"label": "Little Boy / Mon",  "speaker": "midhun_ml_companion",     "pace": 1.02, "pitch": 0.00, "loudness": 1.00, "color": "#A782D4", "desc": "Cheerful young Malayalam voice"},
+        "little_girl": {"label": "Little Girl / Mol", "speaker": "anagha_ml_companion",     "pace": 1.02, "pitch": 0.00, "loudness": 1.00, "color": "#F472B6", "desc": "Sweet smiling native girl voice"},
+        "brother":     {"label": "Brother / Chettan", "speaker": "sreejith_ml_customer",    "pace": 1.01, "pitch": 0.00, "loudness": 1.00, "color": "#38BDF8", "desc": "Friendly big brother"},
+        "friend":      {"label": "Friend / Character","speaker": "nimisha_ml_companion",    "pace": 1.00, "pitch": 0.00, "loudness": 1.00, "color": "#34D399", "desc": "Warm cheerful friend"},
+    },
+    "od-IN": {
+        "mother":      {"label": "Mother / Maa",      "speaker": "rashmita_or_companion",   "pace": 1.00, "pitch": 0.00, "loudness": 1.00, "color": "#F08CAE", "desc": "Warm, loving native Odia Maa"},
+        "grandmother": {"label": "Grandmother / Jeje Maa","speaker": "barsha_or_stories",   "pace": 0.98, "pitch": 0.00, "loudness": 1.00, "color": "#E8A849", "desc": "Soft, classic Odia storyteller"},
+        "grandfather": {"label": "Grandfather / Jeje Bapa","speaker": "debasish_or_narration","pace": 0.98, "pitch": 0.00, "loudness": 1.00, "color": "#58B59B", "desc": "Warm, soothing Odia narrator"},
+        "father":      {"label": "Father / Bapa",     "speaker": "niranjan_or_companion",   "pace": 1.00, "pitch": 0.00, "loudness": 1.00, "color": "#22D3EE", "desc": "Kind, steady Odia Bapa"},
+        "little_boy":  {"label": "Little Boy / Pua",  "speaker": "manas_or_customer",       "pace": 1.02, "pitch": 0.00, "loudness": 1.00, "color": "#A782D4", "desc": "Bright native young Odia voice"},
+        "little_girl": {"label": "Little Girl / Jhia","speaker": "soumya_or_stories",       "pace": 1.00, "pitch": 0.00, "loudness": 1.00, "color": "#F472B6", "desc": "Sweet story girl voice"},
+        "brother":     {"label": "Brother / Bhai",    "speaker": "manas_or_customer",       "pace": 1.01, "pitch": 0.00, "loudness": 1.00, "color": "#38BDF8", "desc": "Friendly big brother"},
+        "friend":      {"label": "Friend / Character","speaker": "soumya_or_stories",       "pace": 1.00, "pitch": 0.00, "loudness": 1.00, "color": "#34D399", "desc": "Warm playful storyteller"},
+    },
 }
 
 # Default crisp preview cast (displayed in UI before story generation; dynamically replaced per story!)
@@ -132,6 +152,8 @@ VOICE_CASTS: Dict[str, Dict[str, Any]] = {
         ("bn-IN", {"name": "Bengali", "native": "বাংলা"}),
         ("gu-IN", {"name": "Gujarati", "native": "ગુજરાતી"}),
         ("pa-IN", {"name": "Punjabi", "native": "ਪੰਜਾਬੀ"}),
+        ("ml-IN", {"name": "Malayalam", "native": "മലയാളം"}),
+        ("od-IN", {"name": "Odia", "native": "ଓଡ଼ିଆ"}),
     ]
 }
 

@@ -5,7 +5,7 @@
 3. sarvam-prism               — Real-time Safety Gate scoring every action before execution
 4. sarvam-vision              — Live desktop screenshot OCR (document_intelligence)
 5. mayura:v1                  — Colloquial Indic translation (clipboard & summaries)
-6. sarvam-105b-conversations  — Natural spoken completion report & Q&A in 9 languages
+6. sarvam-105b-conversations  — Natural spoken completion report & Q&A in 10 Indian languages + English
 7. bulbul:v4-flash / v4-pro   — Fast real-time voice or expressive Pro announcements
 """
 
@@ -41,6 +41,8 @@ ACTIVE_MODELS = [
     {"id": "pronunciation-dict", "role": "Custom Indic character & term pronunciations"},
     {"id": "instant-voice-cloning", "role": "Optional Mom/Grandma cloned voice narration (beta)"},
     {"id": "token-factory", "role": "Open-weight Story Spark brainstormer (Gemma 4 / Qwen 3.8 / DeepSeek V4.1)"},
+    {"id": "dictate-v1", "role": "Filler-free voice-to-story dictation & Indic script polish"},
+    {"id": "content-studio-dubbing", "role": "Sarvam Content Studio multi-language audio & SRT dubbing"},
 ]
 
 LANGUAGES: Dict[str, Dict[str, str]] = {
@@ -53,6 +55,8 @@ LANGUAGES: Dict[str, Dict[str, str]] = {
     "bn-IN": {"name": "Bengali", "native": "বাংলা", "speaker": "roopa_bn_conversational"},
     "gu-IN": {"name": "Gujarati", "native": "ગુજરાતી", "speaker": "pooja_gu_conversational"},
     "pa-IN": {"name": "Punjabi", "native": "ਪੰਜਾਬੀ", "speaker": "harpreet_pa_narration"},
+    "ml-IN": {"name": "Malayalam", "native": "മലയാളം", "speaker": "anagha_ml_companion"},
+    "od-IN": {"name": "Odia", "native": "ଓଡ଼ିଆ", "speaker": "rashmita_or_companion"},
 }
 
 _CODEC_MAP = {
