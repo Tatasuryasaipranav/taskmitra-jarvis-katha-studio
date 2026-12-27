@@ -21,6 +21,7 @@ import jarvis_agent
 import jarvis_tools
 import katha_service
 import library_store
+import samvaad_bridge
 
 
 INDIC_CODES = ["te-IN", "hi-IN", "ta-IN", "kn-IN", "mr-IN", "bn-IN", "gu-IN", "pa-IN", "ml-IN", "od-IN"]
@@ -119,6 +120,14 @@ class TestStudioIntegrity(unittest.TestCase):
         report = internal_audit.run_audit(trigger="unittest")
         self.assertIn(report["overall"], ("pass", "ok", "warn"))
         self.assertGreaterEqual(len(report["checks"]), 6)
+
+    def test_samvaad_bridge_reports_honest_status(self):
+        status = samvaad_bridge.get_samvaad_bridge_status()
+        self.assertIn(status["mode"], ("samvaad_cloud", "builtin_voice_agent_pipeline"))
+        self.assertEqual(status["fallback_pipeline"]["stt"], "saaras:v4")
+        blueprint = samvaad_bridge.build_samvaad_session_blueprint("test-user")
+        self.assertEqual(blueprint["interaction_config_template"]["user_identifier"], "test-user")
+        self.assertIn("/api/katha/voice-agent/samvaad", {r.path for r in studio_app.app.routes})
 
 
 if __name__ == "__main__":

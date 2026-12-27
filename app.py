@@ -24,6 +24,7 @@ import jarvis_agent
 import jarvis_tools
 import katha_service
 import library_store
+import samvaad_bridge
 
 STATIC_DIR = Path(__file__).parent / "static"
 
@@ -285,7 +286,14 @@ def dub_status(job_id: str):
 
 @app.get("/api/katha/voice-agent/status")
 def voice_agent_status():
-    return katha_service.get_voice_agent_status()
+    status = katha_service.get_voice_agent_status()
+    status["samvaad_bridge"] = samvaad_bridge.get_samvaad_bridge_status()
+    return status
+
+
+@app.get("/api/katha/voice-agent/samvaad")
+def samvaad_bridge_status():
+    return samvaad_bridge.build_samvaad_session_blueprint()
 
 
 @app.get("/api/katha/voices")

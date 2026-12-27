@@ -63,6 +63,11 @@ flowchart LR
 | 12 | **`dictate-v1`** *(Sarvam Dictate)* | Filler-free voice-to-story-script dictation (`POST /api/katha/dictate`) — removes `"um"`/`"uh"`, polishes punctuation, and handles Indic code-mix |
 | 13 | **`content-studio-dubbing`** *(Content Studio API)* | Multi-language episode MP3 + `.srt` subtitle dubbing via `client.dubbing` (`POST /api/katha/episodes/{id}/dub` & `GET /api/katha/dub/{job_id}`) |
 
+### Optional Hosted Platform Bridges *(Honest Status)*
+
+- **Voice Agents (`Samvaad`)**: Built-in **Pause & Ask** Voice Companion already runs the self-hosted Listen → Think → Speak stack (`saaras:v4` → `sarvam-105b-conversations` → `bulbul:v4-flash`), plus [`samvaad_bridge.py`](samvaad_bridge.py) & `GET /api/katha/voice-agent/samvaad` detect `sarvam-conv-ai-sdk` + `SAMVAAD_*` env credentials when connecting a hosted phone/web widget.
+- **Indus Cowork**: Hosted agentic workspace (no Python REST API). Ready-to-run daily repo-audit workflow spec lives in [`docs/COWORK_AND_SAMVAAD.md`](docs/COWORK_AND_SAMVAAD.md).
+
 ---
 
 ## Cinema-Gapless Multi-Voice Mastering Benchmarks
