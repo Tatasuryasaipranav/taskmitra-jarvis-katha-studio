@@ -185,6 +185,13 @@ class TestStudioIntegrity(unittest.TestCase):
                 ep_id = seeded["episodes"][0]["id"]
                 self.assertTrue((Path(td) / "episodes" / ep_id / "full_episode.mp3").exists())
 
+    def test_focus_sprint_budget_and_english_script_guard(self):
+        sprints = [{"minutes": 25, "break_after_min": 15} for _ in range(5)]
+        fitted = focus_sprint._fit_sprints_to_budget(sprints, 120)
+        self.assertLessEqual(sum(s["minutes"] + s["break_after_min"] for s in fitted), 120)
+        cleaned = focus_sprint._normalize_coach_script("en-IN", "अरे तू सुरू कर", "Hey, you got this!", "Fallback")
+        self.assertEqual(cleaned, "Hey, you got this!")
+
 
 if __name__ == "__main__":
     unittest.main()
