@@ -1,7 +1,8 @@
 # TaskMitra JARVIS × Katha Studio
 
-**Sarvam AI Year-End Hackathon · Sovereign Indic AI Workspace**
+**Sarvam AI Year-End Hackathon · Track: `Resolution 05: Stop Procrastinating` · Sovereign Indic AI Workspace**
 
+[![Track](https://img.shields.io/badge/Track-Resolution%2005%3A%20Stop%20Procrastinating-6EE7B7)](https://taskmitra-jarvis-katha-studio.vercel.app)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel)](https://taskmitra-jarvis-katha-studio.vercel.app)
 [![Demo Video](https://img.shields.io/badge/Demo%20Video-YouTube-FF0000?logo=youtube&logoColor=white)](https://youtu.be/U0sFvJkstCQ)
 [![CI](https://github.com/Tatasuryasaipranav/taskmitra-jarvis-katha-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/Tatasuryasaipranav/taskmitra-jarvis-katha-studio/actions/workflows/ci.yml)
@@ -204,4 +205,4 @@ Deployed on **Vercel Fluid Compute** (Python 3.12, `maxDuration: 300s`, `HTTP 20
 
 ---
 
-*Built for the **Sarvam AI Year-End Hackathon (Dec 25 – Dec 30, 2026)** · Uses `SARVAM_API_KEY` exclusively.*
+*Built for the **Sarvam AI Year-End Hackathon (Dec 25 – Dec 30, 2026)** · Primary Track: **`Resolution 05: Stop Procrastinating`** (also integrates early-access `bulbul:v4-pro` & beta `instant-voice-cloning` with 6 verified SDK/API findings) · Uses `SARVAM_API_KEY` exclusively.*
