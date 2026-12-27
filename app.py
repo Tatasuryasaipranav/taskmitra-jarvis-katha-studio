@@ -10,6 +10,7 @@ Run with:
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -34,6 +35,44 @@ app = FastAPI(
     version="2.3.0",
 )
 
+_MAX_AUDIO_B64_CHARS = 16_000_000  # ~12 MB raw audio
+_MAX_UPLOAD_BYTES = 15 * 1024 * 1024
+_MAX_VISION_FILES = 10
+_MAX_VISION_TOTAL_BYTES = 25 * 1024 * 1024
+_SAFE_ID_RE = re.compile(r"^[a-zA-Z0-9_-]{3,80}$")
+
+_FAVICON_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">'
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">'
+    '<stop stop-color="#E8A849"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs>'
+    '<rect width="40" height="40" rx="12" fill="url(#g)"/>'
+    '<path d="M12 24V16M17 28V12M22.5 25.5V14.5M28 22.5V17.5" stroke="#0B0F17" stroke-width="2.6" stroke-linecap="round"/></svg>'
+)
+
+
+def _safe_error_detail(prefix: str, exc: Exception) -> str:
+    """Return a clean user-facing error message without leaking raw HTTP headers or SDK trace internals."""
+    status = getattr(exc, "status_code", None)
+    body = getattr(exc, "body", None)
+    if isinstance(body, dict):
+        msg = body.get("message") or (body.get("error") or {}).get("message")
+        if msg:
+            return f"{prefix}: {str(msg)[:160]}"
+    raw = str(exc or "").strip()
+    if "headers:" in raw or "status_code:" in raw:
+        return f"{prefix} (upstream status {status})." if status else f"{prefix}: upstream API error."
+    return f"{prefix}: {raw[:180]}" if raw else f"{prefix}."
+
+
+@app.middleware("http")
+async def _security_headers(request: Request, call_next):
+    resp = await call_next(request)
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("X-Frame-Options", "DENY")
+    resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    resp.headers.setdefault("Permissions-Policy", "microphone=(self)")
+    return resp
+
 
 @app.on_event("startup")
 def _start_internal_audit():
@@ -42,7 +81,7 @@ def _start_internal_audit():
 
 class CommandRequest(BaseModel):
     text: str = Field("", max_length=1200)
-    audio_base64: Optional[str] = None
+    audio_base64: Optional[str] = Field(None, max_length=_MAX_AUDIO_B64_CHARS)
     audio_mime: str = "audio/webm"
     audio_filename: str = "command.webm"
     language_code: str = "en-IN"
@@ -83,7 +122,7 @@ class SpeakStreamRequest(BaseModel):
 
 class InterruptRequest(BaseModel):
     question: str = Field("", max_length=800)
-    audio_base64: Optional[str] = None
+    audio_base64: Optional[str] = Field(None, max_length=_MAX_AUDIO_B64_CHARS)
     audio_mime: str = "audio/webm"
     audio_filename: str = "ask.webm"
     paused_line_index: int = 0
@@ -106,7 +145,7 @@ class BrainstormRequest(BaseModel):
 
 
 class DictateRequest(BaseModel):
-    audio_base64: str = Field(..., min_length=16)
+    audio_base64: str = Field(..., min_length=16, max_length=_MAX_AUDIO_B64_CHARS)
     audio_mime: str = "audio/webm"
     audio_filename: str = "dictate.webm"
     language_code: str = "auto"
@@ -188,7 +227,7 @@ def agent_command(payload: CommandRequest):
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"JARVIS error: {str(exc)[:240]}") from exc
+        raise HTTPException(status_code=502, detail=_safe_error_detail("JARVIS error", exc)) from exc
 
 
 @app.post("/api/agent/approve/{approval_id}")
@@ -239,7 +278,7 @@ def brainstorm_stories(payload: BrainstormRequest):
             model=payload.model,
         )
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Token Factory brainstorm failed: {str(exc)[:220]}") from exc
+        raise HTTPException(status_code=502, detail=_safe_error_detail("Token Factory brainstorm failed", exc)) from exc
 
 
 @app.post("/api/katha/dictate")
@@ -256,7 +295,7 @@ def dictate_story(payload: DictateRequest):
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Sarvam Dictate failed: {str(exc)[:220]}") from exc
+        raise HTTPException(status_code=502, detail=_safe_error_detail("Sarvam Dictate failed", exc)) from exc
 
 
 @app.post("/api/katha/episodes/{episode_id}/dub")
@@ -273,15 +312,19 @@ def dub_episode(episode_id: str, payload: DubEpisodeRequest):
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Content Studio dubbing failed: {str(exc)[:220]}") from exc
+        raise HTTPException(status_code=502, detail=_safe_error_detail("Content Studio dubbing failed", exc)) from exc
 
 
 @app.get("/api/katha/dub/{job_id}")
 def dub_status(job_id: str):
+    if not _SAFE_ID_RE.fullmatch(job_id):
+        raise HTTPException(status_code=400, detail="Invalid dubbing job ID.")
     try:
         return katha_service.get_dubbing_job_status(job_id)
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Dubbing status error: {str(exc)[:220]}") from exc
+        sc = getattr(exc, "status_code", None)
+        code = 404 if sc in (400, 404) else 502
+        raise HTTPException(status_code=code, detail=_safe_error_detail("Dubbing status error", exc)) from exc
 
 
 @app.get("/api/katha/voice-agent/status")
@@ -311,7 +354,9 @@ async def clone_family_voice(
     if not consent:
         raise HTTPException(status_code=400, detail="Please confirm you have permission to clone this voice.")
     try:
-        raw = await file.read()
+        raw = await file.read(_MAX_UPLOAD_BYTES + 1)
+        if len(raw) > _MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="Voice sample must be 15 MB or smaller.")
         created = katha_service.create_cloned_voice(
             audio_bytes=raw,
             filename=file.filename or "voice.wav",
@@ -319,10 +364,12 @@ async def clone_family_voice(
             language_code=language_code,
         )
         return {**created, "voices": katha_service.list_cloned_voices()}
+    except HTTPException:
+        raise
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Voice cloning failed: {str(exc)[:220]}") from exc
+        raise HTTPException(status_code=502, detail=_safe_error_detail("Voice cloning failed", exc)) from exc
 
 
 @app.delete("/api/katha/voices/{voice_id}")
@@ -366,17 +413,27 @@ async def extract_book_page(
     files: List[UploadFile] = File(...),
     language_code: str = Form("en-IN"),
 ):
+    if len(files) > _MAX_VISION_FILES:
+        raise HTTPException(status_code=400, detail=f"Upload up to {_MAX_VISION_FILES} pages at once.")
     try:
         pairs = []
+        total_bytes = 0
         for f in files:
-            raw = await f.read()
+            raw = await f.read(_MAX_UPLOAD_BYTES + 1)
+            if len(raw) > _MAX_UPLOAD_BYTES:
+                raise HTTPException(status_code=413, detail="Each uploaded file must be 15 MB or smaller.")
+            total_bytes += len(raw)
+            if total_bytes > _MAX_VISION_TOTAL_BYTES:
+                raise HTTPException(status_code=413, detail="Combined upload size must be 25 MB or smaller.")
             if raw:
                 pairs.append((f.filename or "page.png", raw))
         return katha_service.extract_books_with_vision(pairs, language_code=language_code)
+    except HTTPException:
+        raise
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Sarvam Vision failed: {str(exc)[:220]}") from exc
+        raise HTTPException(status_code=502, detail=_safe_error_detail("Sarvam Vision failed", exc)) from exc
 
 
 @app.post("/api/katha/episodes/generate")
@@ -552,6 +609,11 @@ def delete_episode(episode_id: str):
 
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def serve_favicon():
+    return Response(content=_FAVICON_SVG, media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/")

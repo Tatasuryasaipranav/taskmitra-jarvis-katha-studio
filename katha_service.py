@@ -1,4 +1,4 @@
-"""Sarvam AI 9-product storytelling engine for Katha Studio.
+"""Sarvam AI 13-product storytelling engine for Katha Studio.
 
 Key upgrades:
 - Gentle, cute Mother / Grandmother / Child 3-voice casts with DISTINCT speaker, pace, pitch & loudness

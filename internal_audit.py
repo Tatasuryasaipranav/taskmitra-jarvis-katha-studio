@@ -52,7 +52,7 @@ def run_audit(trigger: str = "manual") -> Dict[str, Any]:
     checks.append({
         "name": "sarvam_api_key",
         "status": "pass" if key_ok else "fail",
-        "detail": "SARVAM_API_KEY configured in .env (Sarvam-only)" if key_ok else "SARVAM_API_KEY missing in .env",
+        "detail": "SARVAM_API_KEY configured in environment (Sarvam-only)" if key_ok else "SARVAM_API_KEY missing in environment",
     })
 
     # 2. Static UI files intact
@@ -154,13 +154,15 @@ def run_audit(trigger: str = "manual") -> Dict[str, Any]:
         ),
     })
 
-    # 7. Disk headroom check
-    disk_root = "C:\\" if os.name == "nt" else ("/tmp" if os.getenv("VERCEL") else "/")
-    free_gb = round(psutil.disk_usage(disk_root).free / (1024 ** 3), 1)
+    # 7. Disk headroom check (Vercel ephemeral /tmp typically provides ~0.2-0.5 GB free)
+    is_vercel = bool(os.getenv("VERCEL"))
+    disk_root = "C:\\" if os.name == "nt" else ("/tmp" if is_vercel else "/")
+    free_gb = round(psutil.disk_usage(disk_root).free / (1024 ** 3), 2)
+    min_gb = 0.05 if is_vercel else 1.0
     checks.append({
         "name": "disk_space",
-        "status": "pass" if free_gb >= 1.0 else "warn",
-        "detail": f"{free_gb} GB free",
+        "status": "pass" if free_gb >= min_gb else "warn",
+        "detail": f"{free_gb} GB free ({'serverless /tmp' if is_vercel else 'local disk'})",
     })
 
     overall = (

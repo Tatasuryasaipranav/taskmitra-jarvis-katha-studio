@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import threading
 import uuid
@@ -15,6 +16,21 @@ DATA_DIR = Path("/tmp/taskmitra_data") if os.getenv("VERCEL") else Path(__file__
 EPISODES_DIR = DATA_DIR / "episodes"
 STORE_PATH = DATA_DIR / "kathaverse_library.json"
 _LOCK = threading.Lock()
+_SAFE_EP_ID_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$")
+
+
+def _safe_episode_dir(episode_id: str) -> Optional[Path]:
+    """Validate episode_id against strict allowlist and enforce containment under EPISODES_DIR."""
+    eid = str(episode_id or "").strip()
+    if not _SAFE_EP_ID_RE.fullmatch(eid):
+        return None
+    root = EPISODES_DIR.resolve()
+    target = (EPISODES_DIR / eid).resolve()
+    try:
+        target.relative_to(root)
+    except ValueError:
+        return None
+    return target
 
 # Natural & sweet 100%-native voice archetypes (48 kHz, temperature=0.55, natural pace=0.98-1.00, loudness=1.00).
 # Every story dynamically selects 3 distinct voices matched to its concept with ZERO cross-lingual accent drift.
@@ -362,7 +378,9 @@ def save_episode(
     status: str = "ready",
     duration_sec: float = 0.0,
 ) -> Dict[str, Any]:
-    ep_dir = EPISODES_DIR / episode_id
+    ep_dir = _safe_episode_dir(episode_id)
+    if ep_dir is None:
+        raise ValueError("Invalid episode identifier.")
     ep_dir.mkdir(parents=True, exist_ok=True)
 
     has_full = False
@@ -443,7 +461,9 @@ def append_episode_act(
     extra_models: Optional[List[str]] = None,
     error_message: Optional[str] = None,
 ) -> Optional[Dict[str, Any]]:
-    ep_dir = EPISODES_DIR / episode_id
+    ep_dir = _safe_episode_dir(episode_id)
+    if ep_dir is None:
+        return None
     ep_dir.mkdir(parents=True, exist_ok=True)
     if full_audio_bytes:
         (ep_dir / "full_episode.mp3").write_bytes(full_audio_bytes)
@@ -518,7 +538,9 @@ def apply_mastering_to_episode(
     mastering: Dict[str, Any],
     duration_sec: float,
 ) -> Optional[Dict[str, Any]]:
-    ep_dir = EPISODES_DIR / episode_id
+    ep_dir = _safe_episode_dir(episode_id)
+    if ep_dir is None:
+        return None
     ep_dir.mkdir(parents=True, exist_ok=True)
     (ep_dir / "full_episode.mp3").write_bytes(full_audio_bytes)
     with _LOCK:
@@ -552,7 +574,11 @@ def get_episode(episode_id: str) -> Optional[Dict[str, Any]]:
 
 
 def get_episode_audio_path(episode_id: str, line_index: Optional[int] = None) -> Optional[Path]:
-    ep_dir = EPISODES_DIR / episode_id
+    ep_dir = _safe_episode_dir(episode_id)
+    if ep_dir is None:
+        return None
+    if line_index is not None and (not isinstance(line_index, int) or line_index < 0 or line_index > 500):
+        return None
     target = ep_dir / "full_episode.mp3" if line_index is None else ep_dir / f"line_{line_index}.mp3"
     return target if target.exists() else None
 
@@ -609,8 +635,8 @@ def delete_episode(episode_id: str) -> bool:
         if len(data["episodes"]) == before:
             return False
         _save_unlocked(data)
-    ep_dir = EPISODES_DIR / episode_id
-    if ep_dir.exists():
+    ep_dir = _safe_episode_dir(episode_id)
+    if ep_dir is not None and ep_dir.exists():
         shutil.rmtree(ep_dir, ignore_errors=True)
     return True
 

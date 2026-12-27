@@ -1164,7 +1164,7 @@ function bindEvents() {
   // Primary View Switcher
   $$(".nav-tab").forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.view)));
 
-  // 10 Sarvam Products & 24h Audit Modals
+  // 13 Sarvam Products & 24h Audit Modals
   $("#openModelsBtn").addEventListener("click", () => ($("#modelsModal").hidden = false));
   $("#closeModelsBtn").addEventListener("click", () => ($("#modelsModal").hidden = true));
   $("#modelsModal").addEventListener("click", (e) => { if (e.target.id === "modelsModal") $("#modelsModal").hidden = true; });

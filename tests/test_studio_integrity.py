@@ -129,6 +129,24 @@ class TestStudioIntegrity(unittest.TestCase):
         self.assertEqual(blueprint["interaction_config_template"]["user_identifier"], "test-user")
         self.assertIn("/api/katha/voice-agent/samvaad", {r.path for r in studio_app.app.routes})
 
+    def test_path_traversal_blocked_in_library_store(self):
+        for bad in ("../.env", "../../app.py", "a/b", "bad id", ""):
+            self.assertIsNone(library_store._safe_episode_dir(bad))
+            self.assertIsNone(library_store.get_episode_audio_path(bad))
+            self.assertFalse(library_store.delete_episode(bad))
+
+    def test_safe_error_detail_strips_raw_headers(self):
+        class FakeErr(Exception):
+            status_code = 404
+        msg = studio_app._safe_error_detail("Dubbing status error", FakeErr("headers: {'date': 'secret'}, body: oops"))
+        self.assertNotIn("headers:", msg)
+        self.assertIn("404", msg)
+
+    def test_favicon_route_returns_svg(self):
+        fav = studio_app.serve_favicon()
+        self.assertEqual(fav.media_type, "image/svg+xml")
+        self.assertIn(b"<svg", fav.body)
+
 
 if __name__ == "__main__":
     unittest.main()
