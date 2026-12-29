@@ -1417,6 +1417,53 @@ function bindEvents() {
     $("#focusGoalInput").value = b.dataset.goal || "";
   }));
   $("#planFocusBtn")?.addEventListener("click", planFocusSprintUi);
+  $("#focusGoalInput")?.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); planFocusSprintUi(); }
+  });
+}
+
+const FOCUS_STORAGE_KEY = "taskmitra_focus_plan_v1";
+
+function saveFocusPlan(plan) {
+  try {
+    if (!plan) { localStorage.removeItem(FOCUS_STORAGE_KEY); return; }
+    // Keep localStorage lean (skip large base64 coach audio on persistence)
+    const { coach_audio, ...rest } = plan;
+    localStorage.setItem(FOCUS_STORAGE_KEY, JSON.stringify({ plan: rest, activeIdx: focusState.activeIdx }));
+  } catch (_) {}
+}
+
+function loadSavedFocusPlan() {
+  try {
+    const raw = localStorage.getItem(FOCUS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed?.plan?.sprints?.length) {
+      focusState.activeIdx = Math.max(0, Math.min(Number(parsed.activeIdx || 0), parsed.plan.sprints.length - 1));
+      return parsed.plan;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function exportFocusPlanTxt(plan) {
+  const lines = [
+    `${plan.plan_title || plan.goal} — TaskMitra Focus Sprint (Resolution 05)`,
+    `Goal: ${plan.goal}`,
+    `Barrier: ${plan.friction?.friction_label || "Focus"} (${plan.friction?.risk_pct ?? 0}% risk) · Planned: ${plan.total_planned_min || 0} min`,
+    `2-Minute Starter: ${plan.two_minute_starter || ""}`,
+    "",
+  ];
+  (plan.sprints || []).forEach((s, i) => {
+    lines.push(`${s.done ? "[x]" : "[ ]"} ${i + 1}. ${s.title} (${s.minutes}m${s.break_after_min ? ` + ${s.break_after_min}m break` : ""})`);
+    if (s.micro_tip) lines.push(`    Tip: ${s.micro_tip}`);
+  });
+  const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "taskmitra_focus_sprint.txt";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
 
 const focusState = { plan: null, timerId: null, remainingSec: 0, activeIdx: 0, running: false };
@@ -1446,6 +1493,7 @@ function playGentleBell() {
 
 function renderFocusPlan(plan) {
   focusState.plan = plan;
+  saveFocusPlan(plan);
   $("#focusEmptyStage").hidden = true;
   const view = $("#focusActiveView");
   view.hidden = false;
@@ -1475,6 +1523,8 @@ function renderFocusPlan(plan) {
       </div>
       <div class="player-controls">
         <button type="button" class="btn btn-amber btn-xs" id="focusReplanBtn">I Fell Behind · Replan</button>
+        <button type="button" class="btn btn-outline btn-xs" id="focusExportBtn">Export</button>
+        <button type="button" class="btn btn-outline btn-xs" id="focusClearBtn">Clear</button>
       </div>
     </div>
 
@@ -1565,6 +1615,20 @@ function renderFocusPlan(plan) {
     stopFocusTimer();
     focusState.remainingSec = (plan.sprints[focusState.activeIdx]?.minutes || 20) * 60;
     renderFocusPlan(plan);
+  });
+  $("#focusExportBtn")?.addEventListener("click", () => { exportFocusPlanTxt(plan); toast("Exported focus sprint plan!"); });
+  $("#focusClearBtn")?.addEventListener("click", () => {
+    stopFocusTimer();
+    focusState.plan = null;
+    focusState.activeIdx = 0;
+    focusState.remainingSec = 0;
+    saveFocusPlan(null);
+    $("#focusActiveView").hidden = true;
+    $("#focusEmptyStage").hidden = false;
+    if ($("#focusDoneCount")) $("#focusDoneCount").textContent = "0";
+    if ($("#focusTotalMin")) $("#focusTotalMin").textContent = "0m";
+    if ($("#focusRiskPct")) $("#focusRiskPct").textContent = "—";
+    toast("Cleared saved plan — ready for your next goal.");
   });
   $("#focusReplanBtn")?.addEventListener("click", async () => {
     const rem = Math.max(15, Math.round((plan.sprints || []).filter((s) => !s.done).reduce((a, b) => a + b.minutes, 0) * 0.7));
@@ -1666,6 +1730,8 @@ async function init() {
       const first = await api(`/api/katha/episodes/${encodeURIComponent(lib.episodes[0].id)}`);
       openEpisode(first.episode);
     }
+    const savedFocus = loadSavedFocusPlan();
+    if (savedFocus) renderFocusPlan(savedFocus);
   } catch (err) {
     toast(`Startup error: ${err.message}`, true);
   }

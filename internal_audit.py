@@ -66,8 +66,14 @@ def run_audit(trigger: str = "manual") -> Dict[str, Any]:
         "detail": "All 3 UI assets intact" if not missing_assets else f"Missing/empty: {', '.join(missing_assets)}",
     })
 
-    # 3. Katha library JSON integrity
+    # 3. Katha library JSON integrity (ensure featured cold-start seed runs before auditing)
     lib_path = DATA_DIR / "kathaverse_library.json"
+    if not lib_path.exists():
+        try:
+            import library_store
+            library_store.get_library_snapshot()
+        except Exception:
+            pass
     lib_data: Dict[str, Any] = {}
     if lib_path.exists():
         try:

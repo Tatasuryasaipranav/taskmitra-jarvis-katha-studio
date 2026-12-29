@@ -192,6 +192,18 @@ class TestStudioIntegrity(unittest.TestCase):
         cleaned = focus_sprint._normalize_coach_script("en-IN", "अरे तू सुरू कर", "Hey, you got this!", "Fallback")
         self.assertEqual(cleaned, "Hey, you got this!")
 
+    def test_release_v3_shipped_metadata(self):
+        health = studio_app.health()
+        self.assertEqual(health["version"], "3.0.0")
+        self.assertEqual(health["release_status"], "Shipped")
+        self.assertEqual(health["track"], "Resolution 05: Stop Procrastinating")
+
+    def test_manifest_and_robots_routes(self):
+        manifest = studio_app.serve_manifest()
+        self.assertEqual(manifest.media_type, "application/manifest+json")
+        robots = studio_app.serve_robots()
+        self.assertIn(b"Allow: /", robots.body)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -32,8 +32,8 @@ STATIC_DIR = Path(__file__).parent / "static"
 
 app = FastAPI(
     title="TaskMitra JARVIS × Katha Studio",
-    description="Sovereign Indic voice OS + sweet 48kHz children's audio storytelling studio (13 Sarvam AI products, 10 Indian languages, Dictate, Content Studio Dubbing, Sweetness Gate, 24h internal audit).",
-    version="2.3.0",
+    description="Resolution 05: Stop Procrastinating — Focus Sprint execution coach + sweet 48kHz multi-voice Indic audio studio + Prism-guarded voice OS (13 Sarvam AI products, 10 Indian languages + EN).",
+    version="3.0.0",
 )
 
 _MAX_AUDIO_B64_CHARS = 16_000_000  # ~12 MB raw audio
@@ -186,6 +186,8 @@ def audit_run_now():
 def health():
     return {
         "status": "ok",
+        "version": "3.0.0",
+        "release_status": "Shipped",
         "app": "TaskMitra JARVIS × Katha Studio",
         "track": "Resolution 05: Stop Procrastinating",
         "api_key_configured": jarvis_agent.is_api_key_configured(),
@@ -662,6 +664,16 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 @app.get("/favicon.ico", include_in_schema=False)
 def serve_favicon():
     return Response(content=_FAVICON_SVG, media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=86400"})
+
+
+@app.get("/manifest.webmanifest", include_in_schema=False)
+def serve_manifest():
+    return FileResponse(STATIC_DIR / "manifest.webmanifest", media_type="application/manifest+json")
+
+
+@app.get("/robots.txt", include_in_schema=False)
+def serve_robots():
+    return Response(content="User-agent: *\nAllow: /\n", media_type="text/plain")
 
 
 @app.get("/")

@@ -3,6 +3,7 @@
 **Sarvam AI Year-End Hackathon · Track: `Resolution 05: Stop Procrastinating` · Sovereign Indic AI Workspace**
 
 [![Track](https://img.shields.io/badge/Track-Resolution%2005%3A%20Stop%20Procrastinating-6EE7B7)](https://taskmitra-jarvis-katha-studio.vercel.app)
+[![Release](https://img.shields.io/badge/Release-v3.0.0%20Shipped-E8A849)](https://github.com/Tatasuryasaipranav/taskmitra-jarvis-katha-studio/releases)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel)](https://taskmitra-jarvis-katha-studio.vercel.app)
 [![Demo Video](https://img.shields.io/badge/Demo%20Video-YouTube-FF0000?logo=youtube&logoColor=white)](https://youtu.be/Dn-97DO-UZo)
 [![CI](https://github.com/Tatasuryasaipranav/taskmitra-jarvis-katha-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/Tatasuryasaipranav/taskmitra-jarvis-katha-studio/actions/workflows/ci.yml)
@@ -13,6 +14,15 @@
 > **Live App:** https://taskmitra-jarvis-katha-studio.vercel.app · **68s Demo Video:** https://youtu.be/Dn-97DO-UZo *(cloud mode: Focus Sprint coach, pre-seeded Katha Studio episode, Token Factory Story Spark, Sarvam Vision OCR, Dictate, Content Studio Dubbing, Prism Safety Gate & Sandbox; local Windows mode adds OS control for Notepad, clipboard, media & screenshots)*
 >
 > **Problem Solved:** Most people procrastinate on **two everyday friction points** — dense books/PDFs they never finish reading, and messy laptop chores. **TaskMitra Studio** combines **Katha Studio** (a cinema-gapless 48 kHz multi-voice Indic storytelling studio designed so babies, children, students, and grandparents hear sweet, natural, distinct voices with zero dead air) with **JARVIS Core** (a Tenglish/Hinglish/English Windows desktop agent guarded by a real-time **Sarvam Prism Safety Gate** and full **Undo Ledger**).
+
+---
+
+## 60-Second Judge Quick-Test Guide
+
+1. **Instant Audio (0.2s wait):** Open [the live app](https://taskmitra-jarvis-katha-studio.vercel.app) and click **▶ Resume** — hear our pre-seeded 48 kHz cinema-gapless 3-voice episode immediately (`HTTP 206` stream, `176.1 ms → ~0 ms` turn gap).
+2. **Stop Procrastinating (`Focus Sprint` tab):** Click **AI Exam (5 ch)** → **Plan My Focus Sprint** (`Ctrl+Enter`). Inspect the `sarvam-prism` risk diagnosis, **2-minute starter**, exact `120m` sprint math, spoken `bulbul:v4-flash` coach, live timer, **`Export`**, and **`I Fell Behind · Replan`** (progress persists across page reloads!).
+3. **Dictate + Token Factory + Content Studio:** In **Katha Studio**, test **Paste Chapter → Dictate / Spark Story Ideas** (`gemma4`, `qwen38-27b`, `deepseekv4.1-flash-1214`), switch across **10 Indian languages (+ English)** including Malayalam & Odia, or click **Dub Studio**.
+4. **Safety & Health:** Switch to **JARVIS Core** (16 allowlisted tools, zero shell exec, Prism Safety Gate, Undo Ledger), or click **Audit OK** in the top bar (**7/7 checks passing**).
 
 ---
 

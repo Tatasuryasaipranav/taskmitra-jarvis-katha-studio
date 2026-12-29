@@ -2,6 +2,9 @@
 
 All notable hackathon milestones for **TaskMitra JARVIS × Katha Studio** (*Sarvam AI Year-End Hackathon, Dec 25 – Dec 30, 2026*).
 
+## v3.0.0 — Day 5 Final Shipped Release (Dec 29, 2026)
+- **Production Release `v3.0.0` (`Shipped`)** — Added `localStorage` persistence, `.txt` **Export**, **Clear**, and `Ctrl+Enter` shortcut to **Focus Sprint**, installable PWA manifest (`/manifest.webmanifest`), `/robots.txt`, `theme-color`, **60-Second Judge Quick-Test Guide** in `README.md`, fixed cold-start `library_json: warn` audit race (**7/7 `pass`** even on first Vercel cold hit), and expanded suite to **22 passing tests**.
+
 ## Day 3 — Dec 27, 2026
 - **Demo Video v2** — Published updated 68s YouTube demo (`https://youtu.be/Dn-97DO-UZo`) covering all 3 tabs (**Focus Sprint**, **Katha Studio**, **JARVIS Core**), live 4-model latency chart & gapless benchmarks; updated `README.md` badge & thumbnail.
 - **Focus Sprint (`Resolution 05: Stop Procrastinating`) + Instant Vercel Demo + Benchmarks** — Added `focus_sprint.py` (`sarvam-prism` friction diagnosis, `sarvam-105b` timed sprint planner & `"I Fell Behind · Replan"`, `bulbul:v4-flash` spoken coach, live Pomodoro timer, 1-click Katha Study Recap bridge), pre-seeded featured 48 kHz gapless episode (`assets/featured_episode/`) for instant Vercel cold-start playback, `docs/BENCHMARKS.md` (`sarvam-105b` **`267 ms`** vs `qwen38-27b` `410 ms` vs `deepseekv4.1-flash-1214` `462 ms` vs `gemma4` `969 ms`), UI select alignment polish, and **20 passing tests**.
